@@ -56,6 +56,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     lm_target_total: { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '2054329817', range: 'A1:H2', name: 'LM Report › Target' },
     lm_acq_total:    { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '2012149504', range: 'A1:Z2', name: 'LM Report › ACQ Trend' },
     lm_urgent_total: { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '2039790153', range: 'A1:Z2', name: 'LM Report › Urgent Hub' },
+    lm_missing:      { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '867139431', range: 'A1:H200', name: 'LM Report › Missing' },
   };
 
   const parseCSV = (text) => {
@@ -773,6 +774,17 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   .lm-wide td:first-child, .lm-wide th:first-child { text-align: start; position: sticky; inset-inline-start: 0; background: var(--color-panel); z-index: 1; font-weight: 600; }
   .lm-wide tr.lm-totrow td { font-weight: 800; background: color-mix(in srgb, #4338ca 10%, var(--color-panel)); }
   .lm-panel th, .lm-panel td, .lm-tile span, .lm-kpi span, .lm-unums div { unicode-bidi: plaintext; }
+  .lm-mi-sens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); gap: 10px; margin-top: var(--cds-gap-sm); }
+  .lm-mi { font: inherit; text-align: start; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+  .lm-mi:hover { border-color: #e30613; }
+  .lm-mi.on { border-color: #e30613; box-shadow: inset 0 0 0 1px #e30613; background: color-mix(in srgb, #e30613 6%, var(--color-bg)); }
+  .lm-mi-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .lm-mi-top b { font-size: 2rem; font-weight: 800; color: #e30613; font-variant-numeric: tabular-nums; }
+  .lm-mi-row { display: flex; justify-content: space-between; font-size: .78rem; color: var(--color-fg-muted); }
+  .lm-mi-row b { color: var(--color-fg); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .lm-mi-bar { height: 6px; border-radius: 999px; background: var(--color-border-line); overflow: hidden; }
+  .lm-mi-bar i { display: block; height: 100%; background: #e30613; }
+  .lm-mi-grp td { background: color-mix(in srgb, #e30613 8%, var(--color-panel)); font-weight: 800; }
   .lm-hi { color: #1a9c4a; font-weight: 800; }
   .lm-lo { color: #e30613; font-weight: 800; }
   .lm-up { color: #1a9c4a; font-weight: 700; }
@@ -1100,6 +1112,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       <button class="lm-tab" type="button" role="tab" aria-selected="false" data-lmtab="d15">📅 last 15 days</button>
       <button class="lm-tab" type="button" role="tab" aria-selected="false" data-lmtab="target">🎯 Target</button>
       <button class="lm-tab" type="button" role="tab" aria-selected="false" data-lmtab="urgent">🚨 Urgent Hub</button>
+      <button class="lm-tab" type="button" role="tab" aria-selected="false" data-lmtab="missing">🧮 Missing</button>
     </nav>
 
     <div class="lm-panel" data-lmtab="email">
@@ -1245,6 +1258,19 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       <div class="af-card" style="margin-top: var(--cds-gap-md)">
         <h3 class="af-cardtitle">الجدول زي الشيت</h3>
         <div class="af-tablebox lm-wide" data-source="lm_urgent" data-draw="lm-ur-table"></div>
+      </div>
+    </div>
+      <div class="lm-panel" data-lmtab="missing" hidden>
+      <div class="af-card" style="margin-bottom: var(--cds-gap-md)">
+        <h3 class="af-cardtitle">Missing — العجز لكل سينيور من غير خصم الزيادة</h3>
+        <p class="af-info">من تاب Missing: العجز = مجموع النقص في الهبات اللي تحت التارجت بس. المناديب الزيادة في الهبات التانية مش بتتخصم منه (ظاهرة لوحدها في "زيادة"). اضغط على سينيور لعرض هباته.</p>
+        <div class="lm-tiles" data-source="lm_missing" data-draw="lm-mi-tiles"></div>
+        <div class="lm-mi-sens" data-source="lm_missing" data-draw="lm-mi-sens"></div>
+      </div>
+      <div class="af-card">
+        <h3 class="af-cardtitle">الهبات اللي تحت التارجت</h3>
+        <p class="sn-count" data-draw="lm-mi-count">—</p>
+        <div class="af-tablebox" data-source="lm_missing" data-draw="lm-mi-hubs"></div>
       </div>
     </div>
   </section>
@@ -3992,6 +4018,58 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       rows.push({ cells: [v[0].Supervisor, v[0].Senior, hub, ...dates.map((d) => (m.get(d) == null ? '' : lf2(m.get(d)))), v[0].Target == null ? '' : lf2(v[0].Target), { t: v[0].Missing == null ? '' : lf2(v[0].Missing), c: v[0].Missing > 0 ? 'lm-dn' : '' }] });
     }
     lmGrid(box, ['Superviser', 'senior', 'Hub Name', ...dates, 'Taregt', 'Missing'], rows);
+  });
+
+  // ---- Missing tab (gross shortfall per senior)
+  dash.loader('lm_missing', {
+    description: 'Missing tab: the per-senior table (Kind senior, including its Total row) and the Hubs under target list (Kind hub), numbers read as numbers.',
+    fn: ({ answer }) => {
+      const v = lmVals(answer), rows = [];
+      let mode = '', head = [];
+      for (const r of v) {
+        const a = lmTxt(r[0]);
+        if (a === 'Senior' && lmTxt(r[1]) === 'Hubs') { mode = 'senior'; head = r.map(lmTxt); continue; }
+        if (a === 'Senior' && lmTxt(r[1]) === 'Hub Name') { mode = 'hub'; head = r.map(lmTxt); continue; }
+        if (!a || a === 'Hubs under target') continue;
+        const o = { Kind: mode };
+        head.forEach((h, i) => { if (h) o[h] = i < (mode === 'hub' ? 4 : 1) ? lmTxt(r[i]) : lmNum(r[i]); });
+        if (mode) rows.push(o);
+      }
+      return { columns: ['Kind', 'Senior', 'Hub Name', 'Region', 'Superviser', 'Hubs', 'Hubs under target', 'Target', 'Active', 'Missing', 'Extra', 'Net'], rows };
+    },
+  });
+  window.LM_MI = '';
+  const lmMi = () => { const g = dash.data('lm_missing'); return g.status === 'ok' ? g.data : null; };
+  dash.draw('lm-mi-tiles', (box) => {
+    const d = lmMi(); box.replaceChildren(); if (!d) return;
+    const t = d.find((r) => r.Kind === 'senior' && r.Senior === 'Total'); if (!t) return;
+    box.append(lmTile('العجز (Missing)', lf2(t.Missing), 'من غير خصم الزيادة', '#e30613'), lmTile('هبات تحت التارجت', lf2(t['Hubs under target']), 'من ' + lf2(t.Hubs) + ' هب', '#d97706'),
+      lmTile('Target', lf2(t.Target), null, '#4338ca'), lmTile('Active', lf2(t.Active), null, '#1a9c4a'), lmTile('زيادة (Extra)', lf2(t.Extra), 'في الهبات اللي فوق التارجت', '#1a9c4a'), lmTile('الصافي (Net)', (t.Net > 0 ? '' : '') + lf2(t.Net), 'Target − Active', '#7f7f7f'));
+  });
+  dash.draw('lm-mi-sens', (box) => {
+    const d = lmMi(); box.replaceChildren(); if (!d) return;
+    const ss = d.filter((r) => r.Kind === 'senior' && r.Senior !== 'Total').sort((a, b) => b.Missing - a.Missing);
+    const mx = d3.max(ss, (r) => r.Missing) || 1;
+    ss.forEach((r) => {
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'lm-mi' + (window.LM_MI === r.Senior ? ' on' : '');
+      const row = (l, v) => { const e = document.createElement('div'); e.className = 'lm-mi-row'; const a = document.createElement('span'); a.textContent = l; const b = document.createElement('b'); b.textContent = v; e.append(a, b); return e; };
+      const top = document.createElement('div'); top.className = 'lm-mi-top'; const n = document.createElement('span'); n.textContent = '👤 ' + r.Senior; n.style.fontWeight = '700'; const m = document.createElement('b'); m.textContent = lf2(r.Missing); top.append(n, m);
+      const bar = document.createElement('div'); bar.className = 'lm-mi-bar'; const i = document.createElement('i'); i.style.width = (100 * r.Missing / mx) + '%'; bar.appendChild(i);
+      c.append(top, bar, row('هبات تحت التارجت / كل الهبات', lf2(r['Hubs under target']) + ' / ' + lf2(r.Hubs)), row('Target / Active', lf2(r.Target) + ' / ' + lf2(r.Active)), row('زيادة في هبات تانية', '+' + lf2(r.Extra)), row('الصافي (Net)', lf2(r.Net)));
+      c.addEventListener('click', () => { window.LM_MI = window.LM_MI === r.Senior ? '' : r.Senior; ['lm-mi-sens', 'lm-mi-hubs', 'lm-mi-count'].forEach((x) => dash.draw(x)); });
+      box.appendChild(c);
+    });
+  });
+  const lmMiHubs = () => { const d = lmMi(); return d ? d.filter((r) => r.Kind === 'hub' && (!window.LM_MI || r.Senior === window.LM_MI)) : null; };
+  dash.draw('lm-mi-count', (el) => { const h = lmMiHubs(); el.textContent = !h ? '—' : h.length + ' هب تحت التارجت · العجز ' + lf2(d3.sum(h, (r) => r.Missing || 0)) + (window.LM_MI ? ' · ' + window.LM_MI : ''); });
+  dash.draw('lm-mi-hubs', (box) => {
+    const h = lmMiHubs(); if (!h) { box.replaceChildren(); return; }
+    const rows = [];
+    for (const [sen, v] of d3.group(h, (r) => r.Senior)) {
+      rows.push({ cls: 'lm-mi-grp', cells: ['👤 ' + sen, v.length + ' هب', '', '', '', '', { t: lf2(d3.sum(v, (r) => r.Missing || 0)), c: 'lm-dn' }] });
+      v.forEach((r) => rows.push({ cells: [r.Senior, r['Hub Name'], r.Region, r.Superviser, lf2(r.Target), lf2(r.Active), { t: lf2(r.Missing), c: 'lm-dn' }] }));
+    }
+    lmGrid(box, ['Senior', 'Hub Name', 'Region', 'Superviser', 'Target', 'Active', 'Missing'], rows);
   });
 </script>
 
