@@ -785,6 +785,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   .lm-mi-bar { height: 6px; border-radius: 999px; background: var(--color-border-line); overflow: hidden; }
   .lm-mi-bar i { display: block; height: 100%; background: #e30613; }
   .lm-mi-grp td { background: color-mix(in srgb, #e30613 8%, var(--color-panel)); font-weight: 800; }
+  .lm-wabar { display: flex; justify-content: flex-end; margin-bottom: var(--cds-gap-sm); }
+  .lm-wa { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 9px 16px; background: #25d366; color: #0b2e17; cursor: pointer; }
   .lm-hi { color: #1a9c4a; font-weight: 800; }
   .lm-lo { color: #e30613; font-weight: 800; }
   .lm-up { color: #1a9c4a; font-weight: 700; }
@@ -1116,6 +1118,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     </nav>
 
     <div class="lm-panel" data-lmtab="email">
+      <div class="lm-wabar"><button class="lm-wa" type="button" data-lmtab="email">📸 Create WhatsApp image</button></div>
+      <div data-draw="lm-pv"></div>
       <div class="af-card" style="margin-bottom: var(--cds-gap-md)">
         <h3 class="af-cardtitle">Email — صف Total Bosta</h3>
         <p class="af-info">نفس الصف اللي فوق في تاب Email.</p>
@@ -1169,6 +1173,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     </div>
 
     <div class="lm-panel" data-lmtab="total" hidden>
+      <div class="lm-wabar"><button class="lm-wa" type="button" data-lmtab="total">📸 Create WhatsApp image</button></div>
+      <div data-draw="lm-pv"></div>
       <div class="af-card" style="margin-bottom: var(--cds-gap-md)">
         <h3 class="af-cardtitle">Total Bosta — المناديب الشغالين كل يوم</h3>
         <p class="af-info">من تاب Total Bosta: التاريخ وعدد الـ Active.</p>
@@ -1182,6 +1188,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     </div>
 
     <div class="lm-panel" data-lmtab="acq" hidden>
+      <div class="lm-wabar"><button class="lm-wa" type="button" data-lmtab="acq">📸 Create WhatsApp image</button></div>
+      <div data-draw="lm-pv"></div>
       <div class="af-card" style="margin-bottom: var(--cds-gap-md)">
         <h3 class="af-cardtitle">ACQ Trend — صف Total</h3>
         <p class="af-info">إجمالي التعيينات في الشهر وفي كل يوم، زي صف Total في الشيت.</p>
@@ -1208,6 +1216,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     </div>
 
     <div class="lm-panel" data-lmtab="d15" hidden>
+      <div class="lm-wabar"><button class="lm-wa" type="button" data-lmtab="d15">📸 Create WhatsApp image</button></div>
+      <div data-draw="lm-pv"></div>
       <div class="af-card" style="margin-bottom: var(--cds-gap-md)">
         <h3 class="af-cardtitle">اتجاه آخر 15 يوم</h3>
         <p class="af-info">إجمالي المناديب الشغالين في بوسطه كل يوم، والخط = OFD لكل مندوب.</p>
@@ -1227,6 +1237,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     </div>
 
     <div class="lm-panel" data-lmtab="target" hidden>
+      <div class="lm-wabar"><button class="lm-wa" type="button" data-lmtab="target">📸 Create WhatsApp image</button></div>
+      <div data-draw="lm-pv"></div>
       <div class="af-card" style="margin-bottom: var(--cds-gap-md)">
         <h3 class="af-cardtitle">Target — صف Total</h3>
         <div class="lm-tiles" data-source="lm_target_total" data-draw="lm-tg-tiles"></div>
@@ -1245,6 +1257,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     </div>
 
     <div class="lm-panel" data-lmtab="urgent" hidden>
+      <div class="lm-wabar"><button class="lm-wa" type="button" data-lmtab="urgent">📸 Create WhatsApp image</button></div>
+      <div data-draw="lm-pv"></div>
       <div class="af-card" style="margin-bottom: var(--cds-gap-md)">
         <h3 class="af-cardtitle">Urgent Hub — صف الإجمالي</h3>
         <p class="af-info">إجمالي الشغالين في الهبات العاجلة كل يوم، والتارجت والعجز — زي الصف اللي فوق في الشيت.</p>
@@ -1261,6 +1275,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       </div>
     </div>
       <div class="lm-panel" data-lmtab="missing" hidden>
+      <div class="lm-wabar"><button class="lm-wa" type="button" data-lmtab="missing">📸 Create WhatsApp image</button></div>
+      <div data-draw="lm-pv"></div>
       <div class="af-card" style="margin-bottom: var(--cds-gap-md)">
         <h3 class="af-cardtitle">Missing — العجز لكل سينيور من غير خصم الزيادة</h3>
         <p class="af-info">من تاب Missing: العجز = مجموع النقص في الهبات اللي تحت التارجت بس. المناديب الزيادة في الهبات التانية مش بتتخصم منه (ظاهرة لوحدها في "زيادة"). اضغط على سينيور لعرض هباته.</p>
@@ -4071,6 +4087,71 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     }
     lmGrid(box, ['Senior', 'Hub Name', 'Region', 'Superviser', 'Target', 'Active', 'Missing'], rows);
   });
+
+  // ---- WhatsApp image for each LM Report tab (shared image toolkit)
+  window.LMI = null;
+  const lmD = (n) => { const g = dash.data(n); return g.status === 'ok' ? g.data : []; };
+  const lmF = (v) => (v == null || v === '' ? '-' : typeof v === 'number' ? lf2(v) : String(v));
+  const lmPct = (v) => (v == null ? '-' : Math.round(v * 100) + '%');
+  const LM_NAMES = { email: 'Email', total: 'Total Bosta', acq: 'ACQ Trend', d15: 'last 15 days', target: 'Target', urgent: 'Urgent Hub', missing: 'Missing' };
+  const lmC = (key, h1, x, al, o2) => ({ key, h1, x, al: al || 'right', ...(o2 || {}) });
+  const lmBuild = (tab) => {
+    const sub = (t) => LM_NAMES[tab] + (t ? '  -  ' + t : '');
+    if (tab === 'email') {
+      const t = (lmD('lm_email_total')[0]) || {};
+      const rows = [{ h: 'Total Bosta', a: t['Target'], b: t['Total stars'], c: t['Active Star'], d: t['absence %'], e: t['OFD/Star'], f: t['Missing of target'] }]
+        .concat(lmD('lm_hubs').map((r) => ({ h: r['HUB Name'], a: lmF(r['Target']), b: lmF(r['Total stars']), c: lmF(r['Active Star']), d: lmPct(r['absence %']), e: lmF(r['OFD/Star']), f: lmF(r['Missing of target']) })));
+      return { title: 'BOSTA LM REPORT', sub: sub('Active ' + (t['Active Star'] || '-') + ' / Target ' + (t['Target'] || '-')), cw: 760, cards: [{ name: 'Email', count: 'Missing ' + (t['Missing of target'] || '-'), rows }],
+        cols: [lmC('h', 'HUB', 16, 'left', { w: 250, bold: 1 }), lmC('a', 'TARGET', 345), lmC('b', 'TOTAL', 425), lmC('c', 'ACTIVE', 505), lmC('d', 'ABSENCE', 590), lmC('e', 'OFD/STAR', 670), lmC('f', 'MISSING', 744, 'right', { color: 'num', bold: 1 })] };
+    }
+    if (tab === 'total') {
+      const d = lmD('lm_total_bosta');
+      const rows = d.map((r, i) => { const ch = i && r.Active != null && d[i - 1].Active != null ? r.Active - d[i - 1].Active : null; return { a: r.Date, b: lmF(r.Active), c: ch == null ? '-' : (ch > 0 ? '+' : '') + lf2(ch) }; });
+      const last = d[d.length - 1] || {};
+      return { title: 'BOSTA LM REPORT', sub: sub('Active ' + lmF(last.Active) + ' on ' + (last.Date || '-')), cw: 520, cards: [{ name: 'Total Bosta', count: lmF(last.Active), rows }],
+        cols: [lmC('a', 'DATE', 16, 'left', { bold: 1 }), lmC('b', 'ACTIVE', 330, 'right', { bold: 1 }), lmC('c', 'CHANGE', 500, 'right', { color: 'sub' })] };
+    }
+    if (tab === 'acq' || tab === 'd15' || tab === 'urgent') {
+      const src = tab === 'acq' ? lmD('lm_acq').map((r) => ({ Hub: r.Hub, Date: r.Date, V: r.Joined })) : tab === 'd15' ? lmD('lm_trend').map((r) => ({ Hub: r.Hub, Date: r.Date, V: r.Active })) : lmD('lm_urgent').map((r) => ({ Hub: r.Hub, Date: r.Date, V: r.Active, T: r.Target, M: r.Missing }));
+      let dates = [...new Set(src.map((r) => r.Date))].filter((x) => x !== 'Month');
+      dates = dates.slice(-4);
+      const cols = [lmC('h', 'HUB', 16, 'left', { w: 230, bold: 1 })];
+      let x0 = 300;
+      if (tab === 'acq') { cols.push(lmC('m', 'MONTH', x0, 'right', { color: 'st', bold: 1 })); x0 += 85; }
+      dates.forEach((dt, i) => cols.push(lmC('d' + i, dt.toUpperCase(), x0 + i * 85)));
+      if (tab === 'urgent') { x0 += dates.length * 85; cols.push(lmC('t', 'TARGET', x0), lmC('mi', 'MISSING', x0 + 80, 'right', { color: 'num', bold: 1 })); }
+      const rows = [];
+      if (tab === 'acq') { const T = new Map(lmD('lm_acq_total').map((r) => [r.Date, r.Joined])); const o2 = { h: 'Total', m: lmF(T.get('Month')) }; dates.forEach((dt, i) => { o2['d' + i] = lmF(T.get(dt)); }); rows.push(o2); }
+      if (tab === 'd15') { const T = new Map(lmD('lm_daily').map((r) => [r.Date, r['Total Bosta']])); const o2 = { h: 'Total Bosta' }; dates.forEach((dt, i) => { o2['d' + i] = lmF(T.get(dt)); }); rows.push(o2); }
+      if (tab === 'urgent') { const T = new Map(lmD('lm_urgent_total').map((r) => [r.Column, r.Value])); const o2 = { h: 'Total', t: lmF(T.get('Taregt')), mi: lmF(T.get('Missing')) }; dates.forEach((dt, i) => { o2['d' + i] = lmF(T.get(dt)); }); rows.push(o2); }
+      for (const [hub, v] of d3.group(src, (r) => r.Hub)) {
+        const m = new Map(v.map((r) => [r.Date, r.V])), o2 = { h: hub, m: lmF(m.get('Month')), t: lmF(v[0].T), mi: lmF(v[0].M) };
+        if (tab === 'acq' && !m.get('Month')) continue;
+        dates.forEach((dt, i) => { o2['d' + i] = m.get(dt) ? lf2(m.get(dt)) : '-'; });
+        rows.push(o2);
+      }
+      return { title: 'BOSTA LM REPORT', sub: sub(dates.length ? dates[0] + ' to ' + dates[dates.length - 1] : ''), cw: Math.max(560, cols[cols.length - 1].x + 20), cards: [{ name: LM_NAMES[tab], count: (rows.length - 1) + ' hubs', rows }], cols };
+    }
+    if (tab === 'target') {
+      const T = (lmD('lm_target_total')[0]) || {};
+      const rows = lmD('lm_target').filter((r) => !window.LM.senior || r['senior'] === window.LM.senior);
+      const cards = [...d3.group(rows, (r) => r['senior'] || '-')].map(([sen, v]) => ({ name: sen, count: 'Missing ' + lf2(d3.sum(v, (r) => r['Missing'] || 0)), pill: { t: lf2(d3.sum(v, (r) => r['Active Latest'] || 0)) + ' / ' + lf2(d3.sum(v, (r) => r['Taregt'] || 0)) },
+        rows: v.map((r) => ({ h: r['Hub Name'], sub: r['Region'] + ' · ' + r['Superviser'], a: lmF(r['Taregt']), b: lmF(r['Active Latest']), c: lmF(r['Missing']), d: lmF(r['OFD/ Star']) })) }));
+      return { title: 'BOSTA LM REPORT', sub: sub('Target ' + (T['Taregt'] || '-') + ' · Active ' + (T.Active || '-') + ' (' + (T['Latest Date'] || '') + ') · Missing ' + (T['Missing'] || '-')), cw: 640, cards,
+        cols: [lmC('h', 'HUB', 16, 'left', { w: 260, bold: 1, sub: 1 }), lmC('a', 'TARGET', 380), lmC('b', (T['Latest Date'] || 'ACTIVE').toUpperCase(), 460), lmC('c', 'MISSING', 540, 'right', { color: 'num', bold: 1 }), lmC('d', 'OFD/STAR', 624)] };
+    }
+    const d = lmD('lm_missing'), tot = d.find((r) => r.Kind === 'senior' && r.Senior === 'Total') || {};
+    const ss = d.filter((r) => r.Kind === 'senior' && r.Senior !== 'Total' && (!window.LM_MI || r.Senior === window.LM_MI)).sort((a, b) => b.Missing - a.Missing);
+    const cards = ss.map((s2) => ({ name: s2.Senior, count: 'Missing ' + lf2(s2.Missing), pill: { t: s2['Hubs under target'] + ' / ' + s2.Hubs + ' hubs under target' },
+      rows: d.filter((r) => r.Kind === 'hub' && r.Senior === s2.Senior).map((r) => ({ h: r['Hub Name'], sub: r.Region + ' · ' + r.Superviser, a: lmF(r.Target), b: lmF(r.Active), c: lmF(r.Missing) })), empty: 'No hub under target' }));
+    return { title: 'BOSTA LM REPORT', sub: sub('Missing ' + lmF(tot.Missing) + ' (extra stars not taken off)'), cw: 600, cards,
+      cols: [lmC('h', 'HUB', 16, 'left', { w: 290, bold: 1, sub: 1 }), lmC('a', 'TARGET', 400), lmC('b', 'ACTIVE', 490), lmC('c', 'MISSING', 584, 'right', { color: 'num', bold: 1 })] };
+  };
+  dash.draw('lm-pv', (box) => {
+    const o = window.LMI, panel = box.closest('.lm-panel');
+    if (!o || !panel || panel.dataset.lmtab !== o.tab) { box.replaceChildren(); return; }
+    window.mwPreview(box, o, { build: () => lmBuild(o.tab), title: () => 'WhatsApp image - ' + LM_NAMES[o.tab], base: () => 'Bosta-LM-' + LM_NAMES[o.tab].replace(/\s+/g, '-'), redraw: () => dash.draw('lm-pv'), close: () => { window.LMI = null; dash.draw('lm-pv'); } });
+  });
 </script>
 
 <script>
@@ -4081,6 +4162,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     lmTabs.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
     lmPanels.forEach((p) => { p.hidden = p.dataset.lmtab !== k; });
   }));
+  document.querySelectorAll('.lm-wa').forEach((b) => b.addEventListener('click', () => { window.LMI = { tab: b.dataset.lmtab, cols: b.dataset.lmtab === 'target' || b.dataset.lmtab === 'missing' ? 2 : 1, th: 'dark', note: '' }; dash.draw('lm-pv'); }));
   document.querySelectorAll('.lm-d15-q').forEach((i) => i.addEventListener('input', () => { window.LM_D15Q = i.value.trim(); dash.draw('lm-d15-hubs'); }));
   document.querySelectorAll('.lm-tg-q').forEach((i) => i.addEventListener('input', () => { window.LM_TGQ = i.value.trim(); dash.draw('lm-tg-table'); dash.draw('lm-tg-count'); }));
 </script>
