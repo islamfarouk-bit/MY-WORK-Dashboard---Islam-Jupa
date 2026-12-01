@@ -42,7 +42,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   const SHEETS = {
     absences:   { id: '1Z5g6D4pq2g8Upa3qkEzG09b4gtvZwereLoWDKOJyEiw', gid: '0', range: 'A1:O2000', name: 'Absence fleet' },
     bf:         { id: '1hj7BCPx1MEGNDCb6dgv0Dwsoacdq2RvDRDhgu7Gmj_Y', gid: '0', range: 'A1:J1318', name: 'LM Scheme 2026' },
-    onboarding: { id: '1SPyq6wN2sMAV7OMLaud4FFSTO65RcE8DzAh1yz9y-U0', gid: '0', range: 'A1:I3000', name: 'Onboarding' },
+    ob_nov:     { id: '1SPyq6wN2sMAV7OMLaud4FFSTO65RcE8DzAh1yz9y-U0', gid: '0', range: 'A1:I3000', name: 'Onboarding › Nov' },
+    ob_dec:     { id: '1SPyq6wN2sMAV7OMLaud4FFSTO65RcE8DzAh1yz9y-U0', gid: '588959895', range: 'A1:I3000', name: 'Onboarding › Dec' },
     needs:      { id: '1zORzf7IlgrLnFpysUU-SaYymXey7xaWhXgnOql0kem4', gid: '0', range: 'A1:Z1000', name: 'Needs Nov' },
     replies:    { id: '1a7ERPXTCld5gYfqm1AJRuh-Z6OGG1H6bsOLIAe2wdcA', gid: '0', range: 'A1:B1008', name: 'My Replies' },
     lm_hubs:    { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '0', range: 'A3:J200', name: 'LM Report › Email' },
@@ -160,6 +161,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     draw: (n, fn) => { if (fn) { S.draws[n] = fn; } else runDraw(n); },
     data: (n) => S.data[n] || { status: 'loading' },
     onData: (fn) => { S.onData.push(fn); },
+    refresh: () => { for (const k in cache) delete cache[k]; loadAll(); },
     setLink: (id) => { try { history.replaceState(null, '', '#' + id); } catch (e) {} queueDraw(); },
   };
   // File-only "downloads": save through a normal download link.
@@ -1992,28 +1994,6 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     },
   });
 
-  dash.calc('sn_summary', {
-    inputs: ['needs', 'sn_fill', 'onboarding'],
-    title: 'Star need totals',
-    description: 'Couriers needed, filled from On boarding, remaining, new stars outside any request, hubs, hub-zones and highest total monthly income.',
-    fn: (needs, fill, ob) => [{
-      Filled: d3.sum(fill, (r) => r.Filled),
-      Remaining: d3.sum(fill, (r) => r.Remaining),
-      'Outside Needs': snObMonth(ob).length - d3.sum(fill, (r) => r.Filled),
-      Needed: needs.reduce((s, r) => s + Number(r['Count'] || 0), 0),
-      Hubs: new Set(needs.map((r) => r['Hub Name'])).size,
-      Zones: new Set(needs.map((r) => r['Hub Name'] + '|' + r['Zone'])).size,
-      TopIncome: Math.max(...needs.map((r) => Number(r['Total Income']) || 0)),
-    }],
-  });
-  dash.calc('sn_by_hub', {
-    inputs: ['sn_fill'],
-    title: 'Couriers needed per hub',
-    description: 'Needed, filled from On boarding and remaining for each hub, most remaining first.',
-    fn: (fill) => [...d3.group(fill, (r) => r.Hub)].map(([Hub, v]) => ({
-      Hub, Needed: d3.sum(v, (r) => r.Needed), Filled: d3.sum(v, (r) => r.Filled), Remaining: d3.sum(v, (r) => r.Remaining),
-    })).sort((a, b) => b.Remaining - a.Remaining || b.Needed - a.Needed),
-  });
   dash.calc('sn_mix', {
     inputs: ['needs'],
     title: 'Couriers needed by type and priority',
@@ -2027,10 +2007,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   });
 
   const f = d3.format(',');
-  const sumField = (field, fmtFn) => (el) => {
-    const g = dash.data('sn_summary');
-    el.textContent = g.status === 'ok' && g.data[0] ? (fmtFn || f)(g.data[0][field]) : '—';
-  };
+
 
 
   dash.draw('sn-mix', (box) => {
@@ -2044,21 +2021,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 
 
   window.snZF = () => { const z = dash.data('sn_zone_fill'); return z.status === 'ok' ? new Map(z.data.map((x) => [x.ID, x])) : new Map(); };
-  window.snRows = () => {
-    const g = dash.data('needs');
-    if (g.status !== 'ok') return null;
-    const S = window.SN, q = S.q.toLowerCase();
-    const rows = g.data.filter((r) => (!S.hub || r['Hub Name'] === S.hub) && (!S.type || r['Type'] === S.type) && (!S.pri || r['Priority'] === S.pri)
-      && (!q || [r['Hub Name'], r['Zone'], r['Note of zone']].join(' ').toLowerCase().includes(q)));
-    const by = {
-      income: (a, b) => (n0(b['Total Income']) ?? -1) - (n0(a['Total Income']) ?? -1),
-      count: (a, b) => n0(b['Count']) - n0(a['Count']),
-      rem: (a, b) => ((window.snZF().get(b.ID) || {}).Remaining ?? n0(b['Count'])) - ((window.snZF().get(a.ID) || {}).Remaining ?? n0(a['Count'])),
-      fixed: (a, b) => n0(b['Fixed (EGP/Day)']) - n0(a['Fixed (EGP/Day)']),
-      hub: (a, b) => String(a['Hub Name']).localeCompare(String(b['Hub Name'])) || String(a['Zone']).localeCompare(String(b['Zone'])),
-    }[S.sort];
-    return rows.slice().sort(by);
-  };
+
 
   window.SN.perfHub = ''; window.SN.perfQ = '';
   const hpSel = (data) => {
@@ -2657,22 +2620,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   navs.forEach((b) => b.addEventListener('click', () => showSec(b.dataset.sec)));
   if (location.hash === '#star-need') showSec('star-need');
 
-  const snRedraw = () => { dash.draw('sn-fill-rows'); };
-  window.snSetHub = (h) => { window.SN.hub = h; snRedraw(); };
-  document.querySelectorAll('.sn-hubsel').forEach((s) => s.addEventListener('change', () => window.snSetHub(s.value)));
-  const chipGroup = (cls, key) => {
-    const chips = document.querySelectorAll(cls);
-    chips.forEach((c) => c.addEventListener('click', () => {
-      window.SN[key] = c.dataset.v;
-      chips.forEach((x) => x.classList.toggle('is-on', x === c));
-      snRedraw();
-    }));
-  };
-  chipGroup('.sn-type', 'type');
-  chipGroup('.sn-pri', 'pri');
   document.querySelectorAll('.hp-search').forEach((i) => i.addEventListener('input', () => { window.SN.perfQ = i.value.trim(); dash.draw('sn-hub-pick'); }));
-  document.querySelectorAll('.sn-sort').forEach((s) => s.addEventListener('change', () => { window.SN.sort = s.value; snRedraw(); }));
-  document.querySelectorAll('.sn-search').forEach((i) => i.addEventListener('input', () => { window.SN.q = i.value.trim(); snRedraw(); }));
 </script>
 
 <script>
@@ -2942,10 +2890,9 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 
 <script>
   // ---------- 2026 On boarding (live from the Onboarding sheet) ----------
-  window.NEEDS_MONTH = '2026-11'; // the month of the Needs sheet ("Needs Nov"): only joins in this month are taken off the requests
-  dash.loader('onboarding', {
-    description: 'On boarding 2026 tab as rows: first row names the columns; rows without a Star Id skipped; Joined At (month/day/year) rewritten as YYYY-MM-DD.',
-    fn: ({ answer }) => {
+  window.NEEDS_MONTH = new Date().toISOString().slice(0, 7); // the month of the Needs sheet ("Needs Nov"): only joins in this month are taken off the requests
+  // One tab per month in the Onboarding sheet (Nov, Dec, ...): each is read on its own and stacked into 'onboarding'.
+  const obLoad = ({ answer }) => {
       const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
       if (!a || !Array.isArray(a.values)) throw new Error('Google Sheets returned no values' + (a && a.error ? ': ' + JSON.stringify(a.error) : ''));
       const head = a.values[0].map((h) => String(h ?? '').trim());
@@ -2962,8 +2909,16 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
         rows.push(r);
       }
       return { columns: head.filter((h) => h), rows };
-    },
+    };
+  dash.loader('ob_nov', { description: 'Nov tab of the Onboarding sheet: first row names the columns; rows without a Star Id skipped; Joined At (month/day/year) rewritten as YYYY-MM-DD.', fn: obLoad });
+  dash.loader('ob_dec', { description: 'Dec tab of the Onboarding sheet: first row names the columns; rows without a Star Id skipped; Joined At (month/day/year) rewritten as YYYY-MM-DD.', fn: obLoad });
+  dash.calc('onboarding', {
+    inputs: ['ob_nov', 'ob_dec'],
+    title: 'New stars (all months)',
+    description: 'Rows of every month tab stacked; a Star Id that appears in more than one tab is kept once (the later tab wins).',
+    fn: (...tabs) => { const m = new Map(); tabs.forEach((t) => t.forEach((r) => m.set(r['Star Id'], r))); return [...m.values()]; },
   });
+
 
   const obMaxDate = (rows) => rows.reduce((m, r) => (r['Joined At'] > m ? r['Joined At'] : m), '');
   const obAddDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -3426,21 +3381,6 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     },
   });
 
-  dash.calc('lm_totals', {
-    inputs: ['lm_hubs'],
-    title: 'Bosta totals',
-    description: 'Sums over hubs of target, stars, active stars, absence and OFD; absence % = absence ÷ stars; OFD/Star = OFD ÷ active; shortfall = target − active stars.',
-    fn: (h) => {
-      const S = (f) => d3.sum(h, (r) => (typeof r[f] === 'number' ? r[f] : 0));
-      const stars = S('Total stars'), act = S('Active Star'), abs = S('absence'), ofd = S('OFD');
-      const under = h.filter((r) => typeof r['Missing of target'] === 'number' && r['Missing of target'] > 0);
-      return [{
-        Hubs: h.length, Target: S('Target'), Stars: stars, Active: act, Absence: abs,
-        'Absence %': stars ? abs / stars : null, OFD: ofd, 'OFD/Star': act ? ofd / act : null,
-        Shortfall: S('Target') - act, 'Hubs Under Target': under.length,
-      }];
-    },
-  });
 
   dash.calc('lm_acq_by_hub', {
     inputs: ['lm_acq'],
@@ -3486,7 +3426,6 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 
 
   const lf = d3.format(','), lp = d3.format('.0%'), l1 = d3.format(',.1f');
-  const tot = () => { const g = dash.data('lm_totals'); return g.status === 'ok' ? g.data[0] : null; };
   const kv = (field, fmtFn) => (el) => { const t = tot(); el.textContent = t && t[field] != null ? (fmtFn || lf)(t[field]) : '—'; };
   dash.draw('lm-asof', (el) => {
     const g = dash.data('lm_daily');
@@ -4334,6 +4273,10 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   dash.draw('mw-date', (el) => { const d = new Date(); el.textContent = d.getDate() + ' ' + MW_MON[d.getMonth()] + ' ' + d.getFullYear(); });
   let mwDay = new Date().toDateString();
   setInterval(() => { const t = new Date().toDateString(); if (t !== mwDay) { mwDay = t; dash.draw('mw-date'); } }, 60000);
+  // Keep every sheet current while the dashboard is open: re-read all sources every 3 minutes and whenever the tab is shown again.
+  const mwRefresh = () => { try { if (typeof dash.refresh === 'function') dash.refresh(); } catch (e) {} };
+  setInterval(() => { if (document.visibilityState === 'visible') mwRefresh(); }, 180000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mwRefresh(); });
 </script>
 
 </body>
