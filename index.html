@@ -60,6 +60,15 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     lm_missing:      { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '867139431', range: 'A1:H200', name: 'LM Report › Missing' },
   };
 
+  // "Publish to web" keys the user shared for each spreadsheet (File → Share → Publish to web → CSV).
+  const PUB = {
+    '1Z5g6D4pq2g8Upa3qkEzG09b4gtvZwereLoWDKOJyEiw': '2PACX-1vQWasDQ216Yg7hGe66q1AVeS1QCUmdRDIwsev4AQrUqNaJGRxwXl4cmJa7IAX8kGMkA7IM1F8Kokuq3',
+    '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q': '2PACX-1vSYSHgSLe9k1kOuwkporJBDV8iFhvc3J5M3dD36p4npibefdqc5N-iW-qbRHsB0-RXpO45VZ1xVQaIm',
+    '1a7ERPXTCld5gYfqm1AJRuh-Z6OGG1H6bsOLIAe2wdcA': '2PACX-1vQnAiHWpn-bfSFcQR49PIu7TkcinV_GXlXChXfamyYp4fqEs-L5Tj6AI6jjEONtccNkGwNmibLI76YC',
+    '1hj7BCPx1MEGNDCb6dgv0Dwsoacdq2RvDRDhgu7Gmj_Y': '2PACX-1vQZKB6AFiFBqqAgCILx6voQtC6iI10YWeAA8ZWu3FIC0kte1b33ETrXa9B1AD9JwAPxYQsTcgQhCkm9',
+    '1SPyq6wN2sMAV7OMLaud4FFSTO65RcE8DzAh1yz9y-U0': '2PACX-1vQxSnpCPZdk-zVpKhT558Q3ZaL-6NX73fDPEWWoQiZCBTHSk4xETXXAnInmRQj6UWKOVYwSrTDvbo58',
+    '1zORzf7IlgrLnFpysUU-SaYymXey7xaWhXgnOql0kem4': '2PACX-1vRpDLIx1qgunAaifXNOiu9s2VuAECMjNA2AqnFItmUSwhIh9n2JDCaK_lo0UKa7J7VIBfIzg3x3TOhk',
+  };
   const parseCSV = (text) => {
     const rows = []; let row = [], cell = '', q = false;
     for (let i = 0; i < text.length; i++) {
@@ -86,10 +95,13 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   const fetchSheet = (cfg) => {
     const key = cfg.id + '#' + cfg.gid;
     if (!cache[key]) cache[key] = (async () => {
-      const urls = [
-        `https://docs.google.com/spreadsheets/d/${cfg.id}/export?format=csv&gid=${cfg.gid}`,
-        `https://docs.google.com/spreadsheets/d/${cfg.id}/gviz/tq?tqx=out:csv&headers=0&gid=${cfg.gid}`,
-      ];
+      const t = Date.now(), pk = PUB[cfg.id], urls = [];
+      if (pk) {
+        urls.push(`https://docs.google.com/spreadsheets/d/e/${pk}/pub?gid=${cfg.gid}&single=true&output=csv&t=${t}`);
+        if (cfg.gid === '0') urls.push(`https://docs.google.com/spreadsheets/d/e/${pk}/pub?output=csv&t=${t}`);
+      }
+      urls.push(`https://docs.google.com/spreadsheets/d/${cfg.id}/export?format=csv&gid=${cfg.gid}`,
+        `https://docs.google.com/spreadsheets/d/${cfg.id}/gviz/tq?tqx=out:csv&headers=0&gid=${cfg.gid}`);
       let last;
       for (const u of urls) {
         try {
@@ -152,7 +164,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     const b = document.getElementById('sa-banner'); if (!b) return;
     const errs = [...new Set(Object.values(S.errors))];
     b.hidden = !errs.length;
-    if (errs.length) b.innerHTML = '<b>مقدرتش أقرا الشيتات دي:</b> ' + errs.join(' · ') + '<br>افتح كل شيت ← Share ← General access ← <b>Anyone with the link · Viewer</b>، وبعدين دوس "تحديث البيانات".';
+    if (errs.length) b.innerHTML = '<b>مقدرتش أقرا الشيتات دي:</b> ' + errs.join(' · ') + '<br>افتح الشيت ← File ← Share ← <b>Publish to web</b> ← اختار <b>Entire Document</b> و <b>CSV</b> ← Publish، وبعدين دوس "تحديث البيانات".';
   };
 
   window.dash = {
