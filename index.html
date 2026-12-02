@@ -4240,10 +4240,6 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   dash.draw('mw-date', (el) => { const d = new Date(); el.textContent = d.getDate() + ' ' + MW_MON[d.getMonth()] + ' ' + d.getFullYear(); });
   let mwDay = new Date().toDateString();
   setInterval(() => { const t = new Date().toDateString(); if (t !== mwDay) { mwDay = t; dash.draw('mw-date'); } }, 60000);
-  // Keep every sheet current while the dashboard is open: re-read all sources every 3 minutes and whenever the tab is shown again.
-  const mwRefresh = () => { try { if (typeof dash.refresh === 'function') dash.refresh(); } catch (e) {} };
-  setInterval(() => { if (document.visibilityState === 'visible') mwRefresh(); }, 180000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mwRefresh(); });
 </script>
 
 </body>
