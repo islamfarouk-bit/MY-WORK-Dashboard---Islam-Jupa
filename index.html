@@ -117,6 +117,53 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     return cache[key];
   };
 
+  // ---- Reading from a file on the computer (file://): the browser blocks fetch() to Google there,
+  // so each sheet is read through Google's script (JSONP) endpoint instead, which works from any page.
+  // A range is read in blocks so header rows never mix with number columns (Google drops mixed cells).
+  const BLOCKS = {
+    lm_email_total: [['A2:J2', 0], ['A3:J3', 0]],
+    lm_target_total: [['A1:H1', 0], ['A2:H2', 0]],
+    lm_daily: [['A1:Z3', 0], ['A4:Z4', 0]],
+    lm_trend: [['A1:Z3', 0], ['A4:Z200', 1]],
+    lm_acq_total: [['A1:Z1', 0], ['A2:Z2', 0]],
+    lm_urgent: [['A1:Z1', 0], ['A2:Z200', 1]],
+    lm_urgent_total: [['A1:Z1', 0], ['A2:Z2', 0]],
+    lm_missing: [['A1:H11', 1], ['A12:H12', 0], ['A13:H200', 1]],
+  };
+  let gvN = 0;
+  const gviz = (id, gid, range, headers) => new Promise((resolve, reject) => {
+    const cb = '__gv' + (++gvN) + '_' + Date.now();
+    const s = document.createElement('script');
+    const done = (fn, v) => { clearTimeout(tm); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); fn(v); };
+    const tm = setTimeout(() => done(reject, new Error('Google مردش (timeout)')), 30000);
+    window[cb] = (d) => {
+      if (!d || d.status === 'error') return done(reject, new Error((d && d.errors && d.errors[0] && (d.errors[0].detailed_message || d.errors[0].message)) || 'الشيت مش متاح — لازم يكون Anyone with the link'));
+      const cell = (c) => (c ? (c.f != null ? String(c.f) : c.v == null ? '' : String(c.v)) : '');
+      const rows = [];
+      if (headers) rows.push(d.table.cols.map((c) => c.label || ''));
+      d.table.rows.forEach((r) => rows.push((r.c || []).map(cell)));
+      done(resolve, rows);
+    };
+    s.src = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?gid=${gid}&range=${encodeURIComponent(range)}&headers=${headers}&tqx=responseHandler:${cb}&_=${Date.now()}`;
+    s.onerror = () => done(reject, new Error('مقدرتش أوصل لجوجل — اتأكد إن الشيت Anyone with the link'));
+    document.head.appendChild(s);
+  });
+  const trimRows = (rows) => {
+    const out = rows.map((r) => { const a = r.slice(); while (a.length && a[a.length - 1] === '') a.pop(); return a; });
+    while (out.length && !out[out.length - 1].length) out.pop();
+    return out;
+  };
+  const getValues = async (name, cfg) => {
+    try {
+      const blocks = BLOCKS[name] || [[cfg.range, 1]];
+      const parts = [];
+      for (const [rg, h] of blocks) parts.push(...(await gviz(cfg.id, cfg.gid, rg, h)));
+      return trimRows(parts);
+    } catch (e) {
+      try { return cut(await fetchSheet(cfg), cfg.range); } catch (e2) { throw e; }
+    }
+  };
+
   const S = { loaders: {}, calcs: {}, draws: {}, data: {}, onData: [], errors: {} };
   let drawQueued = false;
   const visible = (el) => !el.closest('[hidden]');
@@ -151,7 +198,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       const cfg = SHEETS[n]; if (!cfg) return;
       S.data[n] = { status: 'loading', v: 0 };
       try {
-        const values = cut(await fetchSheet(cfg), cfg.range);
+        const values = await getValues(n, cfg);
         const res = o.fn({ answer: { values } });
         S.data[n] = { status: 'ok', data: res.rows, v: Date.now() };
         delete S.errors[n];
@@ -164,7 +211,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     const b = document.getElementById('sa-banner'); if (!b) return;
     const errs = [...new Set(Object.values(S.errors))];
     b.hidden = !errs.length;
-    if (errs.length) b.innerHTML = '<b>مقدرتش أقرا الشيتات دي:</b> ' + errs.join(' · ') + '<br>افتح الشيت ← File ← Share ← <b>Publish to web</b> ← اختار <b>Entire Document</b> و <b>CSV</b> ← Publish، وبعدين دوس "تحديث البيانات".';
+    if (errs.length) b.innerHTML = '<b>مقدرتش أقرا الشيتات دي:</b> ' + errs.join(' · ') + '<br>افتح الشيت ← <b>Share</b> ← General access ← <b>Anyone with the link</b> · Viewer، وبعدين دوس "تحديث البيانات".';
   };
 
   window.dash = {
@@ -192,7 +239,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 3 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><button id="sa-refresh" type="button">🔄 تحديث البيانات</button></div>
+<div class="sa-bar"><span><b>إصدار 3 Dec 2026 (2)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><button id="sa-refresh" type="button">🔄 تحديث البيانات</button></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
