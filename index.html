@@ -44,6 +44,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     bf:         { id: '1hj7BCPx1MEGNDCb6dgv0Dwsoacdq2RvDRDhgu7Gmj_Y', gid: '0', range: 'A1:J1318', name: 'LM Scheme 2026' },
     ob_nov:     { id: '1SPyq6wN2sMAV7OMLaud4FFSTO65RcE8DzAh1yz9y-U0', gid: '0', range: 'A1:I3000', name: 'Onboarding › Nov' },
     ob_dec:     { id: '1SPyq6wN2sMAV7OMLaud4FFSTO65RcE8DzAh1yz9y-U0', gid: '588959895', range: 'A1:I3000', name: 'Onboarding › Dec' },
+    hub_sen:    { id: '1SPyq6wN2sMAV7OMLaud4FFSTO65RcE8DzAh1yz9y-U0', gid: '798658852', range: 'A1:B400', name: 'Onboarding › HUB VS SN' },
     needs:      { id: '1zORzf7IlgrLnFpysUU-SaYymXey7xaWhXgnOql0kem4', gid: '0', range: 'A1:Z1000', name: 'Needs Nov' },
     replies:    { id: '1a7ERPXTCld5gYfqm1AJRuh-Z6OGG1H6bsOLIAe2wdcA', gid: '0', range: 'A1:B1008', name: 'My Replies' },
     lm_hubs:    { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '0', range: 'A3:J200', name: 'LM Report › Email' },
@@ -239,7 +240,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 3 Dec 2026 (5)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><button id="sa-refresh" type="button">🔄 تحديث البيانات</button></div>
+<div class="sa-bar"><span><b>إصدار 6 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><button id="sa-refresh" type="button">🔄 تحديث البيانات</button></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -1896,6 +1897,17 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   };
 
   // ---------- Star Need ----------
+  // Senior of every hub, as written in Onboarding › HUB VS SN.
+  dash.loader('hub_sen', {
+    description: 'Onboarding › HUB VS SN: one row per hub with its senior (first row names the columns senior, Hub).',
+    fn: ({ answer }) => {
+      const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
+      if (!a || !Array.isArray(a.values)) throw new Error('Google Sheets returned no values' + (a && a.error ? ': ' + JSON.stringify(a.error) : ''));
+      const h = (a.values[0] || []).map((x) => String(x ?? '').trim().toLowerCase()), si = h.indexOf('senior'), hi = h.indexOf('hub');
+      const rows = a.values.slice(1).map((r) => ({ Senior: String(r[si < 0 ? 0 : si] ?? '').trim(), Hub: String(r[hi < 0 ? 1 : hi] ?? '').trim() })).filter((r) => r.Senior && r.Hub);
+      return { columns: ['Senior', 'Hub'], rows };
+    },
+  });
   dash.loader('needs', {
     description: 'Needs Nov sheet as rows: first row names the columns; rows without a hub skipped; Count and money columns read as numbers (commas removed, blank = empty); an Update Date column (any of 16/11/2026, 11/16/2026, 16-Nov, 16-Nov-2026, 16 Nov 2026, 2026-11-16; no year = this year) rewritten as YYYY-MM-DD; ID is the sheet row number.',
     fn: ({ answer }) => {
@@ -2208,7 +2220,9 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     const lmSen = new Map(LT.status === 'ok' ? LT.data.filter((r) => r.Senior).map((r) => [k(r.Hub), r.Senior]) : []);
     const obSen = new Map();
     if (OB.status === 'ok') for (const [hk, v] of d3.group(OB.data.filter((r) => r.senior), (r) => k(r.Hub))) obSen.set(hk, d3.greatest(d3.rollups(v, (x) => x.length, (r) => r.senior), (e) => e[1])[0]);
-    hubs.forEach((h) => { h.senior = lmSen.get(k(h.name)) || obSen.get(k(h.name)) || 'Not set'; });
+    const HS = dash.data('hub_sen'), hsSen = new Map(HS.status === 'ok' ? HS.data.map((r) => [k(r.Hub), r.Senior]) : []);
+    window.ND_SENHUBS = HS.status === 'ok' ? d3.group(HS.data, (r) => r.Senior) : new Map();
+    hubs.forEach((h) => { h.senior = hsSen.get(k(h.name)) || lmSen.get(k(h.name)) || obSen.get(k(h.name)) || 'Not set'; });
     hubs.forEach((h) => {
       const open = h.zones.filter((z) => z.rem > 0), src = open.length ? open : h.zones;
       h.tier = Math.min(...src.map((z) => ND_PR[z.pri] ?? 2));
@@ -2217,7 +2231,10 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     return hubs;
   };
   const ndOpenZones = (h) => h.zones.filter((z) => z.rem > 0 && !(window.ND.mode && window.ND.ex.has(h.name + '|' + z.id)));
-  const ndTier = (h) => `<span class="t" style="background:${ND_TC[h.tier]}">${ND_TN[h.tier]}</span>`;
+  // the Needs sheet may drop optional columns (Priority, MIN PAY, Welcome Bonus): hide what it does not have
+  const ndHas = (f) => { const g = dash.data('needs'); return g.status === 'ok' && g.data.some((r) => r[f] != null && r[f] !== ''); };
+  window.ndHas = ndHas;
+  const ndTier = (h) => (ndHas('Priority') ? `<span class="t" style="background:${ND_TC[h.tier]}">${ND_TN[h.tier]}</span>` : '');
   const ndAr = (n) => (window.ND_AR[n] ? `<span class="ar" dir="rtl" lang="ar">${ndEsc(window.ND_AR[n])}</span>` : '');
   const ndList = (hubs) => {
     const N = window.ND;
@@ -2242,19 +2259,21 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     const vk = (t, o, l) => `<div class="k"><b>${ndVi(t)}${o.n} ${ndS}</b><span>${l}</span><small><i>Fixed</i> ${o.fx}${ndE}<i> /day</i></small><small><i>Variable</i> ${o.vr}${ndE}<i> /parcel</i></small></div>`;
     box.innerHTML = `<div class="k hero"><b>${tt} ${ndS}</b><span>Star needed</span><small>${list.length} hub${list.length === 1 ? '' : 's'} - ${R.length} zone line${R.length === 1 ? '' : 's'}</small>${filled ? `<small class="fill">✓ ${filled} filled from On boarding <i>of ${need} requested</i></small>` : ''}${(() => { const ds = [...new Set(all.map((z) => z.since).filter(Boolean))].sort(); return `<small><i>🗓 counting new stars from</i> ${ds.length ? ndDay(ds[ds.length - 1]) + (ds.length > 1 ? ' (latest update)' : '') : 'start of month'}</small>`; })()}</div>`
       + vk('Sedan', c, 'Cars (Sedan)') + vk('Moto', m, 'Motorbikes') + (vn.n ? vk('Van', vn, 'Vans') : '')
-      + `<div class="k"><b>${ndRg(R.map((z) => z.min))}${ndE}</b><span>MIN PAY</span></div><div class="k"><b>${ndRg(R.map((z) => z.bonus))}${ndE}</b><span>Welcome Bonus (Nov-Dec)</span></div>`;
+      + (ndHas('MIN PAY') ? `<div class="k"><b>${ndRg(R.map((z) => z.min))}${ndE}</b><span>MIN PAY</span></div>` : '') + (ndHas('Welcome Bonus') ? `<div class="k"><b>${ndRg(R.map((z) => z.bonus))}${ndE}</b><span>Welcome Bonus (Nov-Dec)</span></div>` : '');
   });
 
   dash.draw('nd-seniors', (box) => {
     const hubs = window.ndHubs();
     if (!hubs) { box.innerHTML = ''; return; }
-    const N = window.ND;
-    const groups = d3.rollups(hubs, (v) => ({ rem: d3.sum(v, (h) => h.rem), need: d3.sum(v, (h) => h.need), hubs: v.length, open: v.filter((h) => h.rem > 0).length, hi: v.filter((h) => h.rem > 0 && h.tier === 0).length }), (h) => h.senior)
-      .sort((a, b) => b[1].rem - a[1].rem);
+    const N = window.ND, SH = window.ND_SENHUBS || new Map(), pri = ndHas('Priority');
+    const names = [...new Set([...SH.keys(), ...hubs.map((h) => h.senior)])];
+    const groups = names.map((name) => { const v = hubs.filter((h) => h.senior === name); return [name, { rem: d3.sum(v, (h) => h.rem), need: d3.sum(v, (h) => h.need), req: v.length, open: v.filter((h) => h.rem > 0).length, all: (SH.get(name) || []).length || v.length, hi: pri ? v.filter((h) => h.rem > 0 && h.tier === 0).length : 0 }]; })
+      .sort((a, b) => b[1].rem - a[1].rem || b[1].all - a[1].all);
     const all = { rem: d3.sum(hubs, (h) => h.rem), hubs: hubs.length, open: hubs.filter((h) => h.rem > 0).length };
-    box.innerHTML = `<button class="sen${!N.senior ? ' on' : ''}" data-act="senior" data-v=""><span class="sn-n">All seniors</span><b>${all.rem} ${ndS}</b><small>${all.open} of ${all.hubs} hubs still need stars</small></button>`
-      + groups.map(([name, g]) => `<button class="sen${N.senior === name ? ' on' : ''}" data-act="senior" data-v="${ndEsc(name)}"><span class="sn-n">👤 ${ndEsc(name)}</span><b>${g.rem} ${ndS}</b><small>${g.open} of ${g.hubs} hubs${g.hi ? ` · <em>${g.hi} High Urgent</em>` : ''}</small><span class="sen-bar"><i style="width:${g.need ? Math.round((100 * (g.need - g.rem)) / g.need) : 0}%"></i></span></button>`).join('');
+    box.innerHTML = `<button class="sen${!N.senior ? ' on' : ''}" data-act="senior" data-v=""><span class="sn-n">All seniors</span><b>${all.rem} ${ndS}</b><small>${all.open} of ${all.hubs} hubs with requests still need stars</small></button>`
+      + groups.map(([name, g]) => `<button class="sen${N.senior === name ? ' on' : ''}" data-act="senior" data-v="${ndEsc(name)}"><span class="sn-n">👤 ${ndEsc(name)}</span><b>${g.rem} ${ndS}</b><small>${g.req ? `${g.open} of ${g.req} hubs with requests · ${g.all} hubs in total` : `No requests · ${g.all} hubs`}${g.hi ? ` · <em>${g.hi} High Urgent</em>` : ''}</small><span class="sen-bar"><i style="width:${g.need ? Math.round((100 * (g.need - g.rem)) / g.need) : 0}%"></i></span></button>`).join('');
   });
+
 
   dash.draw('nd-tabs', (box) => {
     const hubs = window.ndHubs();
@@ -2273,7 +2292,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     box.innerHTML = N.mode ? `<div class="card top"><span class="sm"><b>${N.pick.size}</b> hubs selected - tap hubs above to add or remove them</span><span><button class="btn g s" data-act="pick-all">All</button> <button class="btn g s" data-act="pick-clear">Clear</button> <button class="btn s" data-act="pick-img">Create WhatsApp image</button></span></div>` : '';
   });
 
-  const ndTbl = (h, sel) => `<div class="sc"><table><tr>${sel ? '<th></th>' : ''}<th>Zone</th><th>Vehicle</th><th class="n">Star</th><th class="n">Fixed /day</th><th class="n">Variable /parcel</th><th class="n">MIN PAY</th><th class="n">Welcome Bonus (Nov-Dec)</th></tr>`
+  const ndTbl = (h, sel) => `<div class="sc"><table><tr>${sel ? '<th></th>' : ''}<th>Zone</th><th>Vehicle</th><th class="n">Star</th><th class="n">Fixed /day</th><th class="n">Variable /parcel</th>${ndHas('MIN PAY') ? '<th class="n">MIN PAY</th>' : ''}${ndHas('Welcome Bonus') ? '<th class="n">Welcome Bonus (Nov-Dec)</th>' : ''}</tr>`
     + h.zones.map((z) => {
       const k = h.name + '|' + z.id, off = sel && window.ND.ex.has(k), done = z.rem <= 0;
       return `<tr class="${done ? 'is-done' : ''}" data-key="${z.id}"${off ? ' style="opacity:.4"' : ''}>${sel ? `<td>${done ? '' : `<input type="checkbox" class="cb" data-act="zone" data-k="${ndEsc(k)}"${off ? '' : ' checked'}>`}</td>` : ''}`
@@ -2281,7 +2300,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
         + `<td><span class="pill ${z.type === 'Sedan' ? '' : z.type === 'Van' ? 'v' : 'b'}">${ndVi(z.type)}${ndEsc(z.type)}</span></td>`
         + `<td class="n">${done ? '<span class="cnt ok">✓ done</span>' : `<span class="cnt">x${z.rem}</span>`}${z.filled ? `<small class="of">${z.filled} filled of ${z.need}</small>` : ''}</td>`
         + `<td class="n">${z.fixed != null ? ndf(z.fixed) + ndE : '-'}</td><td class="n">${z.variable != null ? ndf(z.variable) + ndE : '-'}</td>`
-        + `<td class="n">${z.min ? ndf(z.min) + ndE : '-'}</td><td class="n">${z.bonus != null ? ndf(z.bonus) + ndE : '-'}</td></tr>`;
+        + (ndHas('MIN PAY') ? `<td class="n">${z.min ? ndf(z.min) + ndE : '-'}</td>` : '') + (ndHas('Welcome Bonus') ? `<td class="n">${z.bonus != null ? ndf(z.bonus) + ndE : '-'}</td>` : '') + '</tr>';
     }).join('') + '</table></div>';
   const ndCard = (h, btn) => {
     const N = window.ND, open = ndOpenZones(h);
@@ -2301,10 +2320,13 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     } else if (!N.sel) {
       const scoped = ndScope(hubs);
       const mx = Math.max(1, ...scoped.map((h) => h.rem));
-      const row = (h) => `<div class="row" data-act="tab" data-hub="${ndEsc(h.name)}"><div><b>${ndEsc(ndShort(h.name))}</b>${ndTier(h)}</div><div class="bar">${h.rem ? `<i style="width:${Math.max(16, (h.rem / mx) * 100)}%">${h.rem} Star ★</i>` : '<i class="ok" style="width:30%">✓ done</i>'}</div><div class="sm">MIN PAY ${ndRg(h.zones.map((z) => z.min))}${ndE}<br>Welcome ${ndRg(h.zones.map((z) => z.bonus))}${ndE}${h.filled ? `<br><span class="fl">✓ ${h.filled} filled of ${h.need}</span>` : ''}</div></div>`;
+      const row = (h) => `<div class="row" data-act="tab" data-hub="${ndEsc(h.name)}"><div><b>${ndEsc(ndShort(h.name))}</b>${ndTier(h)}</div><div class="bar">${h.rem ? `<i style="width:${Math.max(16, (h.rem / mx) * 100)}%">${h.rem} Star ★</i>` : '<i class="ok" style="width:30%">✓ done</i>'}</div><div class="sm">${ndHas('MIN PAY') ? `MIN PAY ${ndRg(h.zones.map((z) => z.min))}${ndE}<br>Welcome ${ndRg(h.zones.map((z) => z.bonus))}${ndE}` : `Fixed ${ndRg(h.zones.map((z) => z.fixed))}${ndE} /day<br>Variable ${ndRg(h.zones.map((z) => z.variable))}${ndE} /parcel`}${h.filled ? `<br><span class="fl">✓ ${h.filled} filled of ${h.need}</span>` : ''}</div></div>`;
       const sorted = (v) => v.slice().sort((a, b) => a.tier - b.tier || b.rem - a.rem);
       const groups = d3.rollups(scoped, (v) => v, (h) => h.senior).sort((a, b) => d3.sum(b[1], (h) => h.rem) - d3.sum(a[1], (h) => h.rem));
-      box.innerHTML = groups.map(([sen, v]) => `<div class="card sen-card"><div class="top"><b style="font-size:20px">👤 ${ndEsc(sen)} <span class="sen-tot">${d3.sum(v, (h) => h.rem)} Star ★</span></b><span class="sm">${v.length} hub${v.length === 1 ? '' : 's'} · tap a hub to see its data</span></div>` + sorted(v).map(row).join('') + '</div>').join('');
+      const SH = window.ND_SENHUBS || new Map();
+      const empty = [...SH.keys()].filter((s2) => (!N.senior || s2 === N.senior) && !groups.some((g) => g[0] === s2));
+      box.innerHTML = (groups.length || empty.length ? '' : '<div class="card sm">No requests in the Needs sheet.</div>') + groups.map(([sen, v]) => `<div class="card sen-card"><div class="top"><b style="font-size:20px">👤 ${ndEsc(sen)} <span class="sen-tot">${d3.sum(v, (h) => h.rem)} Star ★</span></b><span class="sm">${v.length} hub${v.length === 1 ? '' : 's'} · tap a hub to see its data</span></div>` + sorted(v).map(row).join('') + '</div>').join('')
+        + empty.map((s2) => `<div class="card sen-card"><div class="top"><b style="font-size:20px">👤 ${ndEsc(s2)} <span class="sen-tot">0 Star ★</span></b><span class="sm">${(SH.get(s2) || []).length} hubs · no requests in the Needs sheet</span></div><p class="sm" style="margin:0">${(SH.get(s2) || []).map((r) => ndEsc(ndShort(r.Hub))).join(' · ')}</p></div>`).join('');
     } else {
       const h = hubs.find((x) => x.name === N.sel);
       box.innerHTML = h ? ndCard(h, true) : '';
@@ -2317,7 +2339,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     light: { bg: '#F3F7FB', card: '#fff', bd: '#D8E1EA', ink: '#112A46', sub: '#4A5B70', mut: '#6B7C93', ln: '#E1E8F0', num: '#E30613', mn: '#112A46', bo: '#B07A00', st: '#E9A700', ic: '#4A5B70', ib: '#B07A00' },
   };
   function ndDraw(list, cols, th, part, parts) {
-    const K = ND_PAL[th], CW = 704, P = 24, GP = 16, CH = 48, LBL = 36, GAP = 14, W = 2 * P + cols * CW + (cols - 1) * GP;
+    const PAY = ndHas('MIN PAY') || ndHas('Welcome Bonus'), PRI = ndHas('Priority');
+    const K = ND_PAL[th], CW = PAY ? 704 : 540, P = 24, GP = 16, CH = 48, LBL = 36, GAP = 14, W = 2 * P + cols * CW + (cols - 1) * GP;
     const logo = ndLogoImg.complete && ndLogoImg.naturalWidth ? ndLogoImg : null;
     const LW = Math.min(320, W * 0.35), lh = logo ? (LW * logo.naturalHeight) / logo.naturalWidth : 0, y0 = 24 + lh + 92, S2 = cols === 1 ? 2 : cols === 2 ? 1.5 : 1;
     const FF = 'system-ui,"Segoe UI",Arial,sans-serif', m = document.createElement('canvas').getContext('2d');
@@ -2345,9 +2368,9 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
         const X = P + j * (CW + GP), Z = h.Z, inf = info(h);
         RR(X, y, CW, rh, 14, K.card, K.bd); x.fillStyle = '#E30613'; x.fillRect(X, y + CH - 3, 6, 3);
         T(h.name, X + 16, y + CH / 2, 19, K.ink, 'left', 1); T(tot(h) + ' Star', X + CW - 40, y + CH / 2, 17, K.st, 'right', 1); star(X + CW - 26, y + CH / 2, 9);
-        const tn = ND_TN[h.tier]; x.font = '700 11px ' + FF; const tw = x.measureText(tn).width + 20, tx = X + CW - 140 - tw; RR(tx, y + CH / 2 - 11, tw, 22, 11, ND_TC[h.tier]); T(tn, tx + tw / 2, y + CH / 2 + 1, 11, '#fff', 'center', 1);
+        if (PRI) { const tn = ND_TN[h.tier]; x.font = '700 11px ' + FF; const tw = x.measureText(tn).width + 20, tx = X + CW - 140 - tw; RR(tx, y + CH / 2 - 11, tw, 22, 11, ND_TC[h.tier]); T(tn, tx + tw / 2, y + CH / 2 + 1, 11, '#fff', 'center', 1); }
         const ly = y + CH + 10, H1 = (t, k) => T(t, X + cs[k], ly + 4, 10, K.mut, k === 'z' || k === 'v' ? 'left' : 'right', 1), H2 = (a, b, k) => { T(a, X + cs[k], ly - 2, 10, K.mut, 'right', 1); T(b, X + cs[k], ly + 11, 9, K.mut, 'right', 1); };
-        H1('ZONE', 'z'); H1('STAR', 'n'); H2('FIXED', 'EGP/DAY', 'f'); H2('VARIABLE', 'EGP/PARCEL', 'r'); H1('MIN PAY', 'm'); H2('WELCOME', 'BONUS', 'o');
+        H1('ZONE', 'z'); H1('STAR', 'n'); H2('FIXED', 'EGP/DAY', 'f'); H2('VARIABLE', 'EGP/PARCEL', 'r'); if (PAY) { H1('MIN PAY', 'm'); H2('WELCOME', 'BONUS', 'o'); }
         let ry = y + CH + LBL;
         Z.forEach((z, k) => {
           const q = inf[k], cy = ry + q.h / 2; if (k) { x.fillStyle = K.ln; x.fillRect(X + 14, ry, CW - 28, 1); }
@@ -2358,8 +2381,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
           T('x' + z.rem, X + cs.n, cy, 17, K.num, 'right', 1);
           z.fixed != null ? amt(z.fixed, X + cs.f, cy, 15, K.ink) : T('-', X + cs.f, cy, 15, K.ink, 'right');
           z.variable != null ? amt(z.variable, X + cs.r, cy, 15, K.ink) : T('-', X + cs.r, cy, 15, K.ink, 'right');
-          z.min ? amt(z.min, X + cs.m, cy, 15, K.mn) : T('-', X + cs.m, cy, 15, K.mn, 'right');
-          z.bonus != null ? amt(z.bonus, X + cs.o, cy, 15, K.bo) : T('-', X + cs.o, cy, 15, K.bo, 'right');
+          if (PAY) { z.min ? amt(z.min, X + cs.m, cy, 15, K.mn) : T('-', X + cs.m, cy, 15, K.mn, 'right');
+          z.bonus != null ? amt(z.bonus, X + cs.o, cy, 15, K.bo) : T('-', X + cs.o, cy, 15, K.bo, 'right'); }
           ry += q.h;
         });
       });
