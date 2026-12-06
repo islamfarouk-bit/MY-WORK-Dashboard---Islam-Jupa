@@ -193,7 +193,21 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       }
     }
   };
-  const afterData = () => { computeCalcs(); S.onData.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); queueDraw(); renderBanner(); };
+  // Absence fleet: the senior of each row comes from Onboarding › HUB VS SN (by HUB), else the sheet's own Agent column.
+  const hk = (x) => String(x || '').trim().toLowerCase().replace(/\s+hub$/, '').replace(/[\s_-]+/g, ' ');
+  const fixAgents = () => {
+    const A = S.data.absences, H = S.data.hub_sen;
+    if (!A || A.status !== 'ok') return;
+    const m = new Map(H && H.status === 'ok' ? H.data.map((r) => [hk(r.Hub), r.Senior]) : []);
+    let ch = false;
+    A.data.forEach((r) => {
+      if (!('Agent (sheet)' in r)) r['Agent (sheet)'] = r.Agent || '';
+      const a = m.get(hk(r.HUB)) || r['Agent (sheet)'] || '';
+      if (r.Agent !== a) { r.Agent = a; ch = true; }
+    });
+    if (ch) A.v = Date.now() + Math.random();
+  };
+  const afterData = () => { fixAgents(); computeCalcs(); S.onData.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); queueDraw(); renderBanner(); };
   const loadAll = async () => {
     await Promise.all(Object.entries(S.loaders).map(async ([n, o]) => {
       const cfg = SHEETS[n]; if (!cfg) return;
@@ -240,7 +254,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 6 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><button id="sa-refresh" type="button">🔄 تحديث البيانات</button></div>
+<div class="sa-bar"><span><b>إصدار 6 Dec 2026 (2)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><button id="sa-refresh" type="button">🔄 تحديث البيانات</button></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
