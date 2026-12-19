@@ -77,6 +77,34 @@ html, body, .mw-navbtn, .card, .k { transition: background-color .25s, color .25
 .afx-btns { white-space: nowrap; } .afx-btns .afd-act { padding: 5px 10px; font-size: 12.5px; margin-inline-start: 4px; }
 .afx-tbl tr.on td { background: color-mix(in srgb, #E30613 8%, transparent); }
 .afx-pvrow td { padding: 0 !important; } .afx-pv { padding: 12px; }
+
+/* Analysis */
+.an-hero { position: relative; background: linear-gradient(120deg, #0b0b0f, #3a0408 70%, #8a0710); color: #fff; border-radius: 18px; padding: 22px 26px; margin-bottom: var(--cds-gap-md); }
+.an-hero h2 { margin: 0 0 6px; font-size: 30px; } .an-hero p { margin: 0; opacity: .85; } .an-hero .sec-logo { position: absolute; left: 22px; top: 18px; height: 30px; }
+.an-filter { display: grid; gap: 10px; margin: var(--cds-gap-md) 0; }
+.an-frow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.an-chip { font: inherit; font-size: 13px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.an-chip.on { background: #E30613; border-color: #E30613; color: #fff; } .an-chip.sm { font-size: 11.5px; padding: 3px 10px; margin-inline-start: 4px; }
+.an-dates { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; margin-inline-start: 8px; }
+.an-dates input, .an-dates select { font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); }
+.an-lm { font-size: 13px; display: inline-flex; gap: 6px; align-items: center; margin-inline-start: 8px; }
+.an-period { margin: 0 0 10px; color: var(--color-fg-muted); }
+.an-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: var(--cds-gap-md); }
+.an-k { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 2px; }
+.an-k span { color: var(--color-fg-muted); font-size: 13px; } .an-k b { font-size: 30px; } .an-k b.sm { font-size: 16px; line-height: 1.3; } .an-k small { color: var(--color-fg-muted); }
+.an-k.ok b { color: var(--color-ok); } .an-k.bad b { color: #E30613; }
+.an-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-md); }
+@media (max-width: 980px) { .an-grid { grid-template-columns: 1fr; } }
+.an-c { direction: ltr; text-align: left; } .an-c h3 { margin: 0 0 10px; font-size: 18px; text-align: center; } .an-c h3 small { display: block; font-size: 12px; font-weight: 400; color: var(--color-fg-muted); margin-top: 2px; }
+.an-svg { display: block; color: var(--color-fg); font-family: inherit; }
+.an-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; margin-top: 8px; } .an-leg i, .an-rs i { display: inline-block; width: 9px; height: 9px; margin-inline-end: 5px; vertical-align: middle; }
+.an-empty { color: var(--color-fg-muted); text-align: center; padding: 30px 0; }
+.an-thead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; } .an-acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.an-acts .afd-act[disabled] { opacity: .45; cursor: default; }
+.an-t tr.on td { background: color-mix(in srgb, #E30613 7%, transparent); }
+.an-okc { color: var(--color-ok); font-weight: 700; } .an-badc { color: #E30613; font-weight: 700; }
+.an-ret { display: inline-block; width: 70px; height: 8px; border-radius: 9px; background: color-mix(in srgb, #E30613 18%, transparent); overflow: hidden; vertical-align: middle; } .an-ret i { display: block; height: 100%; background: var(--color-ok); }
+.an-rs { font-size: 12.5px; } .an-rs span { display: inline-block; margin: 2px 8px 2px 0; white-space: nowrap; }
 html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
 body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
 .sa-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--color-fg-muted); margin: 0 0 10px; direction: rtl; }
@@ -315,7 +343,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 19 Dec 2026 (2)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 19 Dec 2026 (3)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -915,6 +943,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       <button class="mw-navbtn" type="button" aria-pressed="false" data-sec="onboarding">🚀 2026 On boarding</button>
       <button class="mw-navbtn" type="button" aria-pressed="false" data-sec="lm-report">📊 LM Report</button>
       <button class="mw-navbtn" type="button" aria-pressed="false" data-sec="my-replies">💬 My Replies</button>
+      <button class="mw-navbtn" type="button" aria-pressed="false" data-sec="analysis">📈 Analysis</button>
       <button class="mw-navbtn" type="button" aria-pressed="false" data-sec="hubs-rep">📋 Daily Report</button>
       <button class="mw-navbtn" type="button" aria-pressed="false" data-sec="hubs-new">🆕 New Stars</button>
     </nav>
@@ -1371,6 +1400,16 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   <section id="hubs-new" class="mw-sec hub-sec" hidden aria-label="New Stars"></section>
   
   <div id="hubs-host" class="hr-wrap" hidden><div class="hr-load">جاري التحميل…</div></div>
+
+  <section id="analysis" class="mw-sec an" hidden aria-labelledby="an-h">
+    <div class="an-hero">
+      <img class="sec-logo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-mwimg="mw-red" alt="Bosta">
+      <h2 id="an-h">Analysis</h2>
+      <p>ارفع ملف Stars كامل (النشطين والمقفولين) واختار المدة — يطلعلك كام مندوب نزل في كل فرع، كام مستمر، كام مشي، وأسباب قفل اليوزر.</p>
+    </div>
+    <div id="an-up" class="af-card up-card"></div>
+    <div id="an-body"></div>
+  </section>
 
   <section id="my-replies" class="mw-sec rp" hidden aria-labelledby="rp-h">
     <div class="rp-hero">
@@ -5310,6 +5349,261 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     else if (b.dataset.afx === 'xl') window.afOfficeExcel(c);
     else if (b.dataset.afx === 'xl-all') window.afAllOfficesExcel();
   });
+</script>
+
+<script>
+  // ===================== Analysis: Stars export → joined / still active / left + reasons, per hub, for any period =====================
+  window.AN = { rows: null, name: '', busy: '', msg: '', err: false, from: '', to: '', sen: 'all', lm: true, pick: new Set(), io: null, daily: 'join', q: '' };
+  const anEsc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const anIso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const anMon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const anDM = (s) => { const d = new Date(s + 'T00:00:00'); return d.getDate() + '-' + anMon[d.getMonth()]; };
+  const anDMY = (s) => anDM(s) + '-' + s.slice(0, 4);
+  const anF = d3.format(',');
+  // reason colours like the charts in the brief (red / black / greys), then more
+  const AN_COL = ['#E30613', '#1F1F1F', '#7F7F7F', '#9B0A14', '#F0505F', '#4A4A4A', '#B85460', '#D97706', '#6B7280', '#BE123C', '#374151', '#F59E0B', '#A3A3A3', '#7C2D12'];
+  const anDb = () => new Promise((res, rej) => { try { const r = indexedDB.open('mywork', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+  const anSave = async () => { try { const db = await anDb(); db.transaction('kv', 'readwrite').objectStore('kv').put({ rows: window.AN.rows, name: window.AN.name, at: Date.now() }, 'an_stars'); } catch (e) {} };
+  const anLoad = async () => { try { const db = await anDb(); return await new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get('an_stars'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } };
+
+  // ---- read the Stars export
+  window.anAddFile = async (f) => {
+    const A = window.AN; A.err = false; A.msg = ''; A.busy = 'بقرا ' + f.name + '…'; anDraw();
+    try {
+      const x = await window.mwXlsx(f);
+      const head = ((await x.rows(null, 1))[0] || []).map((h) => String(h).replace(/\s+/g, ' ').trim());
+      const c = (...names) => { for (const n of names) { const i = head.findIndex((h) => h.toLowerCase() === n.toLowerCase()); if (i >= 0) return i; } return -1; };
+      const I = { id: c('Star Id', 'Star ID'), name: c('Full Name', 'Name'), hub: c('Hub', 'HUB', 'Warehouse Name'), phone: c('Phone', 'Star Fawry Id'), joined: c('Joined At', 'Joined at', 'Created At'), act: c('Is Active', 'Active'), reason: c('Deactivation Reason', 'Deactivation reason', 'Reason'), last: c('Last Working Day'), deact: c('Deactivated At', 'Deactivation Date'), veh: c('Vehicle Type', 'vehicle'), con: c('Contractor') };
+      if (I.id < 0 || I.hub < 0 || I.joined < 0) throw new Error('الملف لازم يكون Stars export (فيه Star Id و Hub و Joined At)');
+      const rows = [];
+      await x.each(null, (r, i) => {
+        if (!i) return; const id = String(r[I.id] ?? '').trim(); if (!id) return;
+        const j = window.mwDate(r[I.joined]); if (!j) return;
+        const av = String(r[I.act] ?? '').trim().toLowerCase(), active = I.act < 0 ? true : !(av === 'false' || av === 'no' || av === '0' || av === 'inactive');
+        const lw = I.deact >= 0 ? window.mwDate(r[I.deact]) : null, lw2 = I.last >= 0 ? window.mwDate(r[I.last]) : null;
+        rows.push({ id, n: String(r[I.name] ?? '').replace(/\s+/g, ' ').trim(), h: String(r[I.hub] ?? '').trim(), p: String(r[I.phone] ?? '').trim(), j: anIso(j), a: active ? 1 : 0,
+          r: active ? '' : String(r[I.reason] ?? '').replace(/\s+/g, ' ').trim() || 'No reason written', l: (lw || lw2) ? anIso(lw || lw2) : '', v: String(r[I.veh] ?? '').trim(), c: String(r[I.con] ?? '').trim() });
+      }, async (k) => { A.busy = 'بقرا… ' + anF(k) + ' مندوب'; anDraw(true); await new Promise((r) => setTimeout(r)); });
+      if (!rows.length) throw new Error('مفيش مناديب في الملف');
+      A.rows = rows; A.name = f.name; A.busy = ''; A.pick.clear(); A.io = null;
+      if (!A.from) anPreset('month');
+      anSave();
+      if (!rows.some((r) => !r.a)) A.msg = 'ملاحظة: كل المناديب في الملف Active — عشان تظهر المناديب اللي مشيت وأسبابها، صدّر الملف بالمناديب المقفولين كمان (Is Active = False).';
+    } catch (e) { A.busy = ''; A.err = true; A.msg = e.message; }
+    anDraw();
+  };
+
+  // ---- period
+  const anPreset = (k) => {
+    const A = window.AN, now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    if (k === 'month') { A.from = anIso(new Date(y, m, 1)); A.to = anIso(now); }
+    else if (k === 'last') { A.from = anIso(new Date(y, m - 1, 1)); A.to = anIso(new Date(y, m, 0)); }
+    else if (k === '30') { A.from = anIso(new Date(y, m, now.getDate() - 29)); A.to = anIso(now); }
+    else if (k === '90') { A.from = anIso(new Date(y, m, now.getDate() - 89)); A.to = anIso(now); }
+    else if (k === 'year') { A.from = y + '-01-01'; A.to = anIso(now); }
+  };
+  const anSenMap = () => { const H = dash.data('hub_sen'); const k = (x) => String(x || '').trim().toLowerCase(); return H.status === 'ok' ? new Map(H.data.map((r) => [k(r.Hub), r.Senior])) : new Map(); };
+  // stars that joined in the period, in the chosen hubs
+  const anScope = () => {
+    const A = window.AN; if (!A.rows) return [];
+    const sm = anSenMap(), k = (x) => String(x || '').trim().toLowerCase();
+    return A.rows.filter((r) => r.j >= A.from && r.j <= A.to).map((r) => ({ ...r, s: sm.get(k(r.h)) || '' }))
+      .filter((r) => (!A.lm || !sm.size || r.s) && (A.sen === 'all' || r.s === A.sen));
+  };
+  const anHubs = (rows) => d3.rollups(rows, (v) => {
+    const left = v.filter((r) => !r.a), rs = d3.rollups(left, (x) => x.length, (r) => r.r).sort((a, b) => b[1] - a[1]);
+    return { hub: v[0].h, sen: v[0].s, j: v.length, a: v.length - left.length, l: left.length, rs, ret: v.length ? (v.length - left.length) / v.length : 0 };
+  }, (r) => r.h).map(([, x]) => x).sort((a, b) => b.j - a.j || a.hub.localeCompare(b.hub));
+
+  // ---- charts (SVG, in the brief's style)
+  const anW = () => { const b = document.getElementById('an-body'); return Math.max(320, Math.min(1100, ((b && b.clientWidth) || 900) / (window.innerWidth > 980 ? 2 : 1) - 34)); };
+  const svgTxt = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || 12}" font-weight="${o.fw || 400}" fill="${o.c || 'currentColor'}" text-anchor="${o.a || 'start'}" dominant-baseline="middle">${anEsc(t)}</text>`;
+  function chartStack(hubs, reasons, col) {
+    const rows = hubs.filter((h) => h.l).sort((a, b) => b.l - a.l), W = anW(), L = 150, R = 16, bh = 22, gap = 9, top = 8;
+    if (!rows.length) return '<p class="an-empty">مفيش مناديب مشيت في المدة دي.</p>';
+    const H = top + rows.length * (bh + gap) + 10, x = d3.scaleLinear().domain([0, d3.max(rows, (h) => h.l)]).range([0, W - L - R]);
+    let g = '';
+    rows.forEach((h, i) => {
+      const y = top + i * (bh + gap); let x0 = L;
+      g += svgTxt(L - 8, y + bh / 2, h.hub, { a: 'end', fs: 12.5 });
+      reasons.forEach((r) => { const n = (h.rs.find((z) => z[0] === r) || [0, 0])[1]; if (!n) return; const w = x(n); g += `<rect x="${x0}" y="${y}" width="${Math.max(1, w - 1)}" height="${bh}" fill="${col.get(r)}"><title>${anEsc(h.hub + ' · ' + r + ': ' + n)}</title></rect>`; if (w > 16) g += svgTxt(x0 + w / 2, y + bh / 2 + 1, n, { a: 'middle', c: '#fff', fw: 700 }); x0 += w; });
+    });
+    g += `<line x1="${L}" x2="${L}" y1="0" y2="${H - 6}" stroke="currentColor" stroke-opacity=".25"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="an-svg">${g}</svg>` + anLegend(reasons, col);
+  }
+  const anLegend = (reasons, col) => `<div class="an-leg">${reasons.map((r) => `<span><i style="background:${col.get(r)}"></i>${anEsc(r)}</span>`).join('')}</div>`;
+  function chartBars(hubs, key, color) {
+    const rows = hubs.filter((h) => h[key]).sort((a, b) => b[key] - a[key]), W = anW(), L = 150, R = 36, bh = 20, gap = 10;
+    if (!rows.length) return '<p class="an-empty">مفيش بيانات.</p>';
+    const H = rows.length * (bh + gap) + 10, x = d3.scaleLinear().domain([0, d3.max(rows, (h) => h[key])]).range([0, W - L - R]);
+    let g = '';
+    rows.forEach((h, i) => { const y = 4 + i * (bh + gap), w = x(h[key]); g += svgTxt(L - 8, y + bh / 2, h.hub, { a: 'end', fs: 12.5 }) + `<rect x="${L}" y="${y}" width="${Math.max(2, w)}" height="${bh}" fill="${color}"/>` + svgTxt(L + w + 6, y + bh / 2 + 1, h[key], { fw: 700 }); });
+    g += `<line x1="${L}" x2="${L}" y1="0" y2="${H - 4}" stroke="currentColor" stroke-opacity=".25"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="an-svg">${g}</svg>`;
+  }
+  function chartLine(rows) {
+    const A = window.AN, W = anW(), H = 250, L = 34, R = 14, T = 26, B = 46;
+    const days = []; for (let d = new Date(A.from + 'T00:00:00'); anIso(d) <= A.to; d.setDate(d.getDate() + 1)) days.push(anIso(d));
+    if (!days.length || days.length > 400) return '<p class="an-empty">اختار مدة أقل من سنة.</p>';
+    const by = d3.rollup(rows.filter((r) => (A.daily === 'join' ? r.j : !r.a && r.l)), (v) => v.length, (r) => (A.daily === 'join' ? r.j : r.l));
+    const pts = days.map((d) => [d, by.get(d) || 0]).filter((p) => p[1] > 0);
+    if (!pts.length) return '<p class="an-empty">' + (A.daily === 'join' ? 'مفيش مناديب نزلت' : 'مفيش تاريخ آخر يوم شغل للمناديب اللي مشيت') + ' في المدة دي.</p>';
+    const x = d3.scalePoint().domain(days).range([L + 8, W - R - 8]), y = d3.scaleLinear().domain([0, d3.max(pts, (p) => p[1]) * 1.12]).nice().range([H - B, T]);
+    let g = '';
+    y.ticks(5).forEach((t) => { g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" stroke-opacity=".1"/>` + svgTxt(L - 6, y(t), t, { a: 'end', fs: 11, c: 'var(--color-fg-muted)' }); });
+    const every = Math.ceil(days.length / 16);
+    days.forEach((d, i) => { if (i % every) return; g += `<text transform="translate(${x(d)},${H - B + 12}) rotate(-45)" font-size="11" text-anchor="end" fill="var(--color-fg-muted)">${anDM(d)}</text>`; });
+    g += `<path d="${d3.line().x((p) => x(p[0])).y((p) => y(p[1]))(pts)}" fill="none" stroke="#E30613" stroke-width="3"/>`;
+    pts.forEach((p) => { g += `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="6" fill="var(--color-panel)" stroke="#E30613" stroke-width="2.5"><title>${anDM(p[0])}: ${p[1]}</title></circle>`; if (pts.length <= 45) g += svgTxt(x(p[0]), y(p[1]) - 15, p[1], { a: 'middle', fw: 700 }); });
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="an-svg">${g}</svg>`;
+  }
+  function chartDonut(left, reasons, col) {
+    if (!left.length) return '<p class="an-empty">مفيش مناديب مشيت في المدة دي.</p>';
+    const W = anW(), S = 250, R = 110, r0 = 60, cx = S / 2 + 10, cy = S / 2 + 4;
+    const data = reasons.map((r) => [r, left.filter((x) => x.r === r).length]).filter((d) => d[1]), tot = d3.sum(data, (d) => d[1]);
+    const arcs = d3.pie().sort(null).value((d) => d[1])(data), arc = d3.arc().innerRadius(r0).outerRadius(R);
+    let g = '';
+    arcs.forEach((a) => { const [lx, ly] = arc.centroid(a); g += `<path d="${arc(a)}" transform="translate(${cx},${cy})" fill="${col.get(a.data[0])}" stroke="var(--color-panel)" stroke-width="2"><title>${anEsc(a.data[0])}: ${a.data[1]}</title></path>`; if (a.data[1] / tot >= 0.04) g += svgTxt(cx + lx, cy + ly, Math.round((100 * a.data[1]) / tot) + '%', { a: 'middle', c: '#fff', fw: 700, fs: 13 }); });
+    g += svgTxt(cx, cy - 8, tot, { a: 'middle', fw: 800, fs: 22 }) + svgTxt(cx, cy + 14, 'left', { a: 'middle', fs: 11, c: 'var(--color-fg-muted)' });
+    const lg = data.map((d, i) => `<g transform="translate(${S + 30},${24 + i * 22})"><rect width="10" height="10" y="-5" fill="${col.get(d[0])}"/>${svgTxt(16, 0, d[0] + ' (' + d[1] + ')', { fs: 12 })}</g>`).join('');
+    return `<svg viewBox="0 0 ${Math.max(W, S + 320)} ${Math.max(S + 10, 40 + data.length * 22)}" width="100%" class="an-svg">${g}${lg}</svg>`;
+  }
+
+  // ---- page
+  function anDraw(onlyUp) {
+    const A = window.AN, up = document.getElementById('an-up'), body = document.getElementById('an-body'); if (!up || !body) return;
+    up.innerHTML = `<div class="up-top"><div><h3 class="af-cardtitle">📥 رفع ملف Stars</h3>
+      <p class="af-info">ملف Stars export كامل — كل المناديب (Active و غير Active) بأعمدة Hub و Joined At و Is Active و Deactivation Reason. الملف بيتحفظ على الجهاز ده لحد ما ترفع ملف جديد.</p></div>
+      <label class="up-btn p">اختار الملف<input type="file" accept=".xlsx" hidden data-an="file"></label></div>
+      ${A.name ? `<div class="up-row"><span class="up-chip ok">✓ ${anEsc(A.name)}</span><span class="up-chip">${anF(A.rows.length)} مندوب · ${anF(A.rows.filter((r) => !r.a).length)} مقفول</span></div>` : ''}
+      ${A.busy ? `<p class="up-busy">⏳ ${anEsc(A.busy)}</p>` : ''}${A.msg ? `<p class="${A.err ? 'up-bad' : 'up-note'}">${anEsc(A.msg)}</p>` : ''}`;
+    if (onlyUp) return;
+    if (!A.rows) { body.innerHTML = ''; return; }
+    const rows = anScope(), hubs = anHubs(rows), left = rows.filter((r) => !r.a);
+    const reasons = d3.rollups(left, (v) => v.length, (r) => r.r).sort((a, b) => b[1] - a[1]).map((d) => d[0]);
+    const col = new Map(reasons.map((r, i) => [r, AN_COL[i % AN_COL.length]]));
+    const sm = anSenMap(), sens = [...new Set([...sm.values()])].sort();
+    const months = [...new Set(A.rows.map((r) => r.j.slice(0, 7)))].sort().reverse().slice(0, 24);
+    const mLbl = (m) => anMon[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+    const ret = rows.length ? Math.round((100 * (rows.length - left.length)) / rows.length) : 0;
+    const vis = hubs.filter((h) => !A.q || h.hub.toLowerCase().includes(A.q.toLowerCase()) || (h.sen || '').toLowerCase().includes(A.q.toLowerCase()));
+    body.innerHTML = `
+      <div class="af-card an-filter">
+        <div class="an-frow"><b>المدة:</b>
+          ${[['month', 'الشهر ده'], ['last', 'الشهر اللي فات'], ['30', 'آخر 30 يوم'], ['90', 'آخر 3 شهور'], ['year', 'من أول السنة']].map(([k, t]) => `<button type="button" class="an-chip" data-anp="${k}">${t}</button>`).join('')}
+          <span class="an-dates">من <input type="date" data-an="from" value="${A.from}"> إلى <input type="date" data-an="to" value="${A.to}"></span>
+          <span class="an-dates">من شهر <select data-an="mfrom">${months.map((m) => `<option value="${m}" ${A.from.slice(0, 7) === m ? 'selected' : ''}>${mLbl(m)}</option>`).join('')}</select> إلى شهر <select data-an="mto">${months.map((m) => `<option value="${m}" ${A.to.slice(0, 7) === m ? 'selected' : ''}>${mLbl(m)}</option>`).join('')}</select></span>
+        </div>
+        <div class="an-frow"><b>الفروع:</b>
+          <button type="button" class="an-chip ${A.sen === 'all' ? 'on' : ''}" data-ans="all">كل السنيورز</button>${sens.map((s) => `<button type="button" class="an-chip ${A.sen === s ? 'on' : ''}" data-ans="${anEsc(s)}">👤 ${anEsc(s)}</button>`).join('')}
+          <label class="an-lm"><input type="checkbox" data-an="lm" ${A.lm ? 'checked' : ''}> هبات Last Mile بس (HUB VS SN)</label>
+        </div>
+      </div>
+      <p class="an-period">من <b>${anDMY(A.from)}</b> إلى <b>${anDMY(A.to)}</b>${A.sen !== 'all' ? ' · ' + anEsc(A.sen) : ''}</p>
+      <div class="an-kpis">
+        <div class="an-k"><span>نزلوا</span><b>${anF(rows.length)}</b><small>مندوب جديد</small></div>
+        <div class="an-k ok"><span>مستمرين</span><b>${anF(rows.length - left.length)}</b><small>${ret}% من اللي نزلوا</small></div>
+        <div class="an-k bad"><span>مشيوا</span><b>${anF(left.length)}</b><small>${rows.length ? 100 - ret : 0}% · يوزر اتقفل</small></div>
+        <div class="an-k"><span>الفروع</span><b>${hubs.length}</b><small>فرع نزل فيه مناديب</small></div>
+        <div class="an-k"><span>أكتر سبب</span><b class="sm">${reasons[0] ? anEsc(reasons[0]) : '—'}</b><small>${reasons[0] ? left.filter((r) => r.r === reasons[0]).length + ' مندوب' : ''}</small></div>
+      </div>
+      <div class="an-grid">
+        <div class="af-card an-c"><h3>Hubs by Category <small>اللي مشيوا وأسبابهم في كل فرع</small></h3>${chartStack(hubs, reasons, col)}</div>
+        <div class="af-card an-c"><h3>Daily Total <small><button type="button" class="an-chip sm ${A.daily === 'join' ? 'on' : ''}" data-and="join">نزلوا كل يوم</button><button type="button" class="an-chip sm ${A.daily === 'left' ? 'on' : ''}" data-and="left">مشيوا كل يوم (آخر يوم شغل)</button></small></h3>${chartLine(rows)}</div>
+        <div class="af-card an-c"><h3>Total by Hub <small>اللي نزلوا في كل فرع</small></h3>${chartBars(hubs, 'j', '#E30613')}</div>
+        <div class="af-card an-c"><h3>Share by Category <small>نسبة كل سبب من اللي مشيوا</small></h3>${chartDonut(left, reasons, col)}</div>
+      </div>
+      <div class="af-card">
+        <div class="an-thead"><h3 class="af-cardtitle">كل فرع: نزلوا · مستمرين · مشيوا · الأسباب</h3>
+          <span class="an-acts"><input type="search" class="sn-search" placeholder="ابحث عن فرع أو سنيور" data-an="q" value="${anEsc(A.q)}">
+          <button type="button" class="an-chip" data-ana="all">${vis.length && vis.every((h) => A.pick.has(h.hub)) ? '☑' : '☐'} كل الفروع</button>
+          <button type="button" class="afd-act wa" data-ana="img" ${A.pick.size ? '' : 'disabled'}>📸 Create WhatsApp image (${A.pick.size})</button>
+          <button type="button" class="afd-act xl" data-ana="xl">⬇️ Excel ${A.pick.size ? '(' + A.pick.size + ' فرع)' : '(كل الفروع)'}</button></span></div>
+        <div data-an-pv></div>
+        <div class="af-tablebox" style="max-height:34rem"><table class="af-table an-t"><thead><tr><th></th><th>الفرع</th><th>السنيور</th><th>نزلوا</th><th>مستمرين</th><th>مشيوا</th><th>الاستمرار</th><th>أسباب المشي</th></tr></thead><tbody>
+        ${vis.map((h) => `<tr class="${A.pick.has(h.hub) ? 'on' : ''}"><td><input type="checkbox" data-anh="${anEsc(h.hub)}" ${A.pick.has(h.hub) ? 'checked' : ''}></td><td><b>${anEsc(h.hub)}</b></td><td>${anEsc(h.sen || '—')}</td><td class="af-ltr"><b>${h.j}</b></td><td class="af-ltr an-okc">${h.a}</td><td class="af-ltr an-badc">${h.l}</td>
+          <td><span class="an-ret"><i style="width:${Math.round(h.ret * 100)}%"></i></span> <small>${Math.round(h.ret * 100)}%</small></td>
+          <td class="an-rs">${h.rs.map(([r, n]) => `<span><i style="background:${col.get(r)}"></i>${anEsc(r)} <b>${n}</b></span>`).join('') || '—'}</td></tr>`).join('') || '<tr><td colspan="8" class="an-empty">مفيش مناديب نزلت في المدة دي.</td></tr>'}
+        </tbody></table></div>
+      </div>`;
+    const pv = body.querySelector('[data-an-pv]'); if (A.io && pv) anImage(pv, hubs, rows, col);
+  }
+
+  // ---- WhatsApp image for the chosen hubs
+  function anImage(box, hubs, rows, col) {
+    const A = window.AN, o = A.io;
+    window.mwPreview(box, o, {
+      title: () => 'WhatsApp image — ' + A.pick.size + ' hub' + (A.pick.size > 1 ? 's' : ''),
+      base: () => 'Stars-analysis-' + A.from + '-to-' + A.to,
+      redraw: () => anDraw(), close: () => { A.io = null; anDraw(); },
+      extra: [['Show', 'mode', [['sum', 'Summary + reasons'], ['left', 'Stars who left']]]],
+      build: () => {
+        const sel = hubs.filter((h) => A.pick.has(h.hub));
+        const cards = sel.map((h) => {
+          if (o.mode === 'left') {
+            const v = rows.filter((r) => r.h === h.hub && !r.a).sort((a, b) => a.r.localeCompare(b.r));
+            return { name: h.hub, count: h.l + ' left of ' + h.j, rows: v.map((r) => ({ name: r.n || r.id, sub: r.p, rsn: r.r, jd: anDM(r.j), ld: r.l ? anDM(r.l) : '-' })) };
+          }
+          return { name: h.hub, count: h.j + ' joined', rows: [{ name: 'Still active', v: h.a, pc: Math.round(h.ret * 100) + '%' }, { name: 'Left (user closed)', v: h.l, pc: (100 - Math.round(h.ret * 100)) + '%' }]
+            .concat(h.rs.map(([r, n]) => ({ name: '   ' + r, v: n, pc: h.l ? Math.round((100 * n) / h.l) + '%' : '' }))) };
+        }).filter((c) => c.rows.length);
+        const tot = d3.sum(sel, (h) => h.j), tl = d3.sum(sel, (h) => h.l);
+        return {
+          title: 'STARS ANALYSIS', star: false, cw: o.mode === 'left' ? 760 : 560,
+          sub: anDMY(A.from) + ' → ' + anDMY(A.to) + '  -  ' + tot + ' joined  -  ' + (tot - tl) + ' active  -  ' + tl + ' left',
+          cards,
+          cols: o.mode === 'left'
+            ? [{ key: 'name', h1: 'STAR', x: 16, w: 250, sub: true, fs: 14, bold: true }, { key: 'rsn', h1: 'REASON', x: 290, w: 250, fs: 13, color: 'num' }, { key: 'jd', h1: 'JOINED', x: 640, al: 'right', fs: 13 }, { key: 'ld', h1: 'LAST DAY', x: 744, al: 'right', fs: 13, color: 'sub' }]
+            : [{ key: 'name', h1: '', x: 16, w: 330, fs: 15, bold: true }, { key: 'v', h1: 'STARS', x: 450, al: 'right', fs: 17, bold: true }, { key: 'pc', h1: '%', x: 544, al: 'right', fs: 14, color: 'sub' }],
+        };
+      },
+    });
+  }
+
+  // ---- Excel
+  function anExcel() {
+    const A = window.AN, rows0 = anScope(), only = A.pick.size ? (r) => A.pick.has(r.h) : () => true, rows = rows0.filter(only), hubs = anHubs(rows), left = rows.filter((r) => !r.a);
+    const reasons = d3.rollups(left, (v) => v.length, (r) => r.r).sort((a, b) => b[1] - a[1]).map((d) => d[0]);
+    const sum = [['Hub', 'Senior', 'Joined', 'Still active', 'Left', 'Retention %', 'Top reason']].concat(hubs.map((h) => [h.hub, h.sen, h.j, h.a, h.l, Math.round(h.ret * 1000) / 10, h.rs[0] ? h.rs[0][0] : ''])).concat([['Total', '', rows.length, rows.length - left.length, left.length, rows.length ? Math.round((1000 * (rows.length - left.length)) / rows.length) / 10 : 0, reasons[0] || '']]);
+    const piv = [['Hub', ...reasons, 'Total left']].concat(hubs.filter((h) => h.l).map((h) => [h.hub, ...reasons.map((r) => (h.rs.find((z) => z[0] === r) || [0, ''])[1]), h.l]));
+    const daily = [['Date', 'Joined', 'Left (last working day)']];
+    for (let d = new Date(A.from + 'T00:00:00'); anIso(d) <= A.to; d.setDate(d.getDate() + 1)) { const k = anIso(d), j = rows.filter((r) => r.j === k).length, l = left.filter((r) => r.l === k).length; if (j || l) daily.push([anDMY(k), j, l]); }
+    const det = [['Star Id', 'Full Name', 'Phone', 'Hub', 'Senior', 'Vehicle Type', 'Contractor', 'Joined', 'Status', 'Deactivation Reason', 'Last Working Day']].concat(rows.slice().sort((a, b) => a.h.localeCompare(b.h) || a.j.localeCompare(b.j)).map((r) => [r.id, r.n, r.p, r.h, r.s, r.v, r.c, anDMY(r.j), r.a ? 'Active' : 'Left', r.r, r.l ? anDMY(r.l) : '']));
+    const sh = [{ name: 'Summary by hub', rows: sum }, { name: 'Reasons by hub', rows: piv }, { name: 'Share by reason', rows: [['Reason', 'Stars', 'Share %']].concat(reasons.map((r) => { const n = left.filter((x) => x.r === r).length; return [r, n, Math.round((1000 * n) / left.length) / 10]; })) }, { name: 'Daily', rows: daily }, { name: 'Stars', rows: det }];
+    window.mwDownload(window.mwXlsxBlob(sh), 'Stars-analysis-' + A.from + '-to-' + A.to + (A.pick.size ? '-' + A.pick.size + '-hubs' : '') + '.xlsx');
+  }
+
+  // ---- events
+  const anSec = () => document.getElementById('analysis');
+  document.addEventListener('change', (e) => {
+    const t = e.target; if (!t.closest || !t.closest('#analysis')) return; const A = window.AN, k = t.dataset.an;
+    if (k === 'file' && t.files.length) { window.anAddFile(t.files[0]); t.value = ''; return; }
+    if (k === 'from' || k === 'to') { A[k] = t.value; if (A.from > A.to) [A.from, A.to] = [A.to, A.from]; }
+    else if (k === 'mfrom') A.from = t.value + '-01';
+    else if (k === 'mto') { const [y, m] = t.value.split('-').map(Number); A.to = anIso(new Date(y, m, 0)); }
+    else if (k === 'lm') A.lm = t.checked;
+    else if (t.dataset.anh != null) { t.checked ? A.pick.add(t.dataset.anh) : A.pick.delete(t.dataset.anh); }
+    else return;
+    if (A.from > A.to) [A.from, A.to] = [A.to, A.from];
+    anDraw();
+  });
+  document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.an === 'q') { window.AN.q = t.value; clearTimeout(t._t); t._t = setTimeout(() => { anDraw(); const n = document.querySelector('[data-an="q"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); } });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#analysis [data-anp],#analysis [data-ans],#analysis [data-and],#analysis [data-ana]'); if (!b) return; const A = window.AN;
+    if (b.dataset.anp) anPreset(b.dataset.anp);
+    else if (b.dataset.ans) { A.sen = b.dataset.ans; A.pick.clear(); }
+    else if (b.dataset.and) A.daily = b.dataset.and;
+    else if (b.dataset.ana === 'all') { const hubs = anHubs(anScope()).filter((h) => !A.q || h.hub.toLowerCase().includes(A.q.toLowerCase())); const all = hubs.every((h) => A.pick.has(h.hub)); hubs.forEach((h) => (all ? A.pick.delete(h.hub) : A.pick.add(h.hub))); }
+    else if (b.dataset.ana === 'img') { if (!A.pick.size) return; A.io = { cols: A.pick.size >= 2 ? 2 : 1, th: 'dark', note: '', mode: 'sum' }; anDraw(); requestAnimationFrame(() => { const p = document.querySelector('[data-an-pv]'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
+    else if (b.dataset.ana === 'xl') { anExcel(); return; }
+    anDraw();
+  });
+  { const el = document.getElementById('an-up'); if (el) { el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('drag'); }); el.addEventListener('dragleave', () => el.classList.remove('drag')); el.addEventListener('drop', (e) => { e.preventDefault(); el.classList.remove('drag'); if (e.dataTransfer.files[0]) window.anAddFile(e.dataTransfer.files[0]); }); } }
+  dash.onData(() => { if (window.AN.rows && !window.AN.busy && !anSec().hidden) anDraw(); });
+  document.querySelectorAll('.mw-navbtn[data-sec="analysis"]').forEach((b) => b.addEventListener('click', () => requestAnimationFrame(() => anDraw())));
+  let anRz = 0; window.addEventListener('resize', () => { clearTimeout(anRz); anRz = setTimeout(() => { if (window.AN.rows && !anSec().hidden) anDraw(); }, 300); });
+  anDraw();
+  anLoad().then((k) => { if (k && k.rows && !window.AN.rows) { window.AN.rows = k.rows; window.AN.name = k.name; anPreset('month'); anDraw(); } });
 </script>
 
 </body>
