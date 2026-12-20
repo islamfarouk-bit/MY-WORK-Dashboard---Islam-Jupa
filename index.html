@@ -348,7 +348,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 19 Dec 2026 (4)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 20 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -4874,8 +4874,23 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   });
 
   // ======================= Absence: Stars export + Attempts export =======================
-  const ABS_EXCL_DEFAULT = ['Owned Fleet – LM', 'Owned Fleet – FM', 'Bosta Fleet', 'SuperJet', 'Kayan Express', 'One Way'];
-  window.ABSU = { files: {}, res: null, busy: '', msg: '', err: false, wrote: '', excl: new Set(LSg('mw_abs_excl', ABS_EXCL_DEFAULT)) };
+  // Last Mile only: a star is dropped when any of these matches (not case sensitive)
+  window.ABS_RULES = {
+    hubStart: ['FM', 'Box', 'SF-Reverse', '03', 'Middle'],
+    conHas: ['Owned Fleet', 'SuperJet', 'Bosta Fleet', 'Middle Mile'],
+    nameStart: ['FM', 'Box', 'MM-'],
+    vehHas: ['Jumbo', 'Dababa', 'NKR', 'Truck'],
+  };
+  const absNotLM = (hub, con, name, veh) => {
+    const R = window.ABS_RULES, l = (x) => String(x ?? '').trim().toLowerCase();
+    if (R.hubStart.some((p) => l(hub).startsWith(l(p)))) return 'hub';
+    if (R.conHas.some((p) => l(con).includes(l(p)))) return 'con';
+    if (R.nameStart.some((p) => l(name).startsWith(l(p)))) return 'name';
+    if (R.vehHas.some((p) => l(veh).includes(l(p)))) return 'veh';
+    return '';
+  };
+  // extra contractors you switch off by hand (the fixed rules above already drop Owned Fleet, SuperJet, Bosta Fleet, Middle Mile)
+  window.ABSU = { files: {}, res: null, busy: '', msg: '', err: false, wrote: '', excl: new Set(LSg('mw_abs_excl2', [])) };
   const hubSenior = () => { const H = dash.data('hub_sen'); if (H.status !== 'ok') return null; const k = (x) => String(x || '').trim().toLowerCase(); return new Map(H.data.map((r) => [k(r.Hub), r.Senior])); };
 
   const absKind = (head) => { const h = head.map((x) => String(x).trim().toLowerCase()); if (h.includes('star id') && h.includes('attempt date')) return 'att'; if (h.includes('star id') && h.includes('hub') && h.includes('contractor')) return 'stars'; return null; };
@@ -4905,11 +4920,12 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       const sh = A.files.stars.head.map((x) => String(x).trim()), c = (nm) => sh.findIndex((h) => h.toLowerCase() === nm.toLowerCase());
       const I = { id: c('Star Id'), name: c('Full Name'), hub: c('Hub'), fawry: c('Star Fawry Id'), joined: c('Joined At'), veh: c('Vehicle Type'), con: c('Contractor'), act: c('Is Active'), lex: c('Liability Rule Excluded'), exF: c('Excluded From'), exT: c('Excluded To') };
       const k = (x) => String(x || '').trim().toLowerCase();
-      const all = [], cons = new Map(); let stars = 0, notLM = 0, inactive = 0, ruleEx = 0, conEx = 0, worked = 0;
+      const all = [], cons = new Map(), drop = { hub: 0, con: 0, name: 0, veh: 0 }; let stars = 0, notLM = 0, inactive = 0, ruleEx = 0, conEx = 0, worked = 0;
       await A.files.stars.x.each(null, (r, i) => {
         if (!i) return; const id = String(r[I.id] ?? '').trim(); if (!id) return; stars++;
-        const hub = String(r[I.hub] ?? '').trim(), senior = sen.get(k(hub));
-        if (!senior) { notLM++; return; }
+        const hub = String(r[I.hub] ?? '').trim(), senior = sen.get(k(hub)) || 'Not set';
+        const why = absNotLM(hub, r[I.con], r[I.name], r[I.veh]);
+        if (why) { notLM++; drop[why]++; return; }
         if (I.act >= 0 && String(r[I.act]).toLowerCase() === 'false') { inactive++; return; }
         if (I.lex >= 0 && String(r[I.lex]).trim().toLowerCase() === 'yes') { const f = window.mwDate(r[I.exF]), t = window.mwDate(r[I.exT]); if ((!f || f <= day) && (!t || t >= day)) { ruleEx++; return; } }
         const con = String(r[I.con] ?? '').trim();
@@ -4921,7 +4937,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
           'Joined At': jd ? (jd.getMonth() + 1) + '/' + jd.getDate() + '/' + jd.getFullYear() : '', 'Vehicle Type': String(r[I.veh] ?? '').trim(), Contractor: con,
           'Hub Feedback': '', Tenured: '', 'fleet feedback': '', 'Issue Category': '', 'Issue Details': '', Agent: senior });
       });
-      A.res = { day, dayLabel: dMon(day), all, cons, stats: { stars, notLM, inactive, ruleEx, worked, attempts: n } };
+      const noSenHubs = [...new Set(all.filter((r) => r.Agent === 'Not set').map((r) => r.HUB))];
+      A.res = { day, dayLabel: dMon(day), all, cons, stats: { stars, notLM, inactive, ruleEx, worked, attempts: n, drop, noSenHubs } };
       A.busy = ''; A.wrote = ''; absApply();
     } catch (e) { A.busy = ''; A.err = true; A.msg = e.message; }
     absDraw();
@@ -4957,7 +4974,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   const exclBox = () => {
     const A = window.ABSU, D = dash.data('absences');
     const cons = [...new Set([...(D.status === 'ok' ? D.data.map((r) => String(r.Contractor || '').trim()) : []), ...A.excl])].filter(Boolean).sort((a, b) => (A.excl.has(b) - A.excl.has(a)) || a.localeCompare(b));
-    return `<details class="up-excl"><summary>🚫 المقاولين المستبعدين (${A.excl.size}) — دوس على أي مقاول تشيله أو ترجعه</summary><div class="up-cons">${cons.map((c) => `<button type="button" class="up-con ${A.excl.has(c) ? 'off' : ''}" data-con="${esc(c)}">${esc(c)}</button>`).join('')}</div><p class="up-note">الأحمر المشطوب = مستبعد. بعد رفع الملفات هتظهر كل المقاولين اللي في ملف Stars وجنب كل واحد عدد مناديبه.</p></details>`;
+    return `<details class="up-excl"><summary>🚫 مقاولين تستبعدهم بإيدك (${A.excl.size}) — دوس على أي مقاول تشيله أو ترجعه</summary><div class="up-cons">${cons.map((c) => `<button type="button" class="up-con ${A.excl.has(c) ? 'off' : ''}" data-con="${esc(c)}">${esc(c)}</button>`).join('')}</div><p class="up-note">الأحمر المشطوب = مستبعد. بعد رفع الملفات هتظهر كل المقاولين اللي في ملف Stars وجنب كل واحد عدد مناديبه.</p></details>`;
   };
   dash.onData(() => { if (!window.ABSU.res && !window.ABSU.busy) { const d = document.querySelector('#abs-up .up-excl'); const open = d && d.open; absDraw(); if (open) document.querySelector('#abs-up .up-excl').open = true; } });
   function absDraw() {
@@ -4970,8 +4987,15 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       const cons = [...R.cons].filter(([c, x]) => c).sort((a, b) => b[1].a - a[1].a);
       body = `<div class="up-res"><div class="up-big"><b>${rows.length}</b><span>مندوب Last Mile ماستلمش شغل يوم ${R.dayLabel}</span></div>
         <div class="up-sens">${bySen.map(([s, n]) => `<span class="up-chip">👤 ${esc(s)} <b>${n}</b></span>`).join('')}</div>
-        <p class="up-note">من ${d3.format(',')(S.stars)} مندوب في ملف Stars: ${d3.format(',')(S.notLM)} مش في هبات Last Mile (FM / Box / مكاتب تانية) · ${S.ruleEx} مستبعدين (Liability Rule Excluded) · ${d3.format(',')(S.worked)} استلموا شحنات.</p>
-        <details class="up-excl"><summary>🚫 المقاولين المستبعدين (${A.excl.size}) — دوس على أي مقاول تشيله أو ترجعه</summary><div class="up-cons">${cons.map(([c, x]) => `<button type="button" class="up-con ${A.excl.has(c) ? 'off' : ''}" data-con="${esc(c)}">${esc(c)} <small>${x.a} من ${x.n}</small></button>`).join('')}</div></details>
+        <p class="up-note">من ${d3.format(',')(S.stars)} مندوب في ملف Stars: ${d3.format(',')(S.notLM)} اتشالوا (مش Last Mile) · ${S.ruleEx} مستبعدين (Liability Rule Excluded) · ${d3.format(',')(S.worked)} استلموا شحنات.</p>
+        <details class="up-excl"><summary>🧹 فلتر Last Mile — اتشال ${d3.format(',')(S.notLM)} مندوب</summary><table class="af-table up-rules"><thead><tr><th>القاعدة</th><th>القيم</th><th>اتشال</th></tr></thead><tbody>
+          <tr><td>الفرع (Hub) يبدأ بـ</td><td dir="ltr">${window.ABS_RULES.hubStart.join(' · ')}</td><td class="af-ltr">${d3.format(',')(S.drop ? S.drop.hub : 0)}</td></tr>
+          <tr><td>الكونتراكتور (Contractor) فيه</td><td dir="ltr">${window.ABS_RULES.conHas.join(' · ')}</td><td class="af-ltr">${d3.format(',')(S.drop ? S.drop.con : 0)}</td></tr>
+          <tr><td>الاسم (Full Name) يبدأ بـ</td><td dir="ltr">${window.ABS_RULES.nameStart.join(' · ')}</td><td class="af-ltr">${d3.format(',')(S.drop ? S.drop.name : 0)}</td></tr>
+          <tr><td>نوع العربية (Vehicle Type) فيه — Middle Mile</td><td dir="ltr">${window.ABS_RULES.vehHas.join(' · ')}</td><td class="af-ltr">${d3.format(',')(S.drop ? S.drop.veh : 0)}</td></tr>
+        </tbody></table></details>
+        ${S.noSenHubs && S.noSenHubs.length ? `<p class="up-bad">هبات Last Mile مش موجودة في شيت HUB VS SN (اتحطت تحت Not set): ${S.noSenHubs.map(esc).join(' · ')}</p>` : ''}
+        <details class="up-excl"><summary>🚫 مقاولين تستبعدهم بإيدك (${A.excl.size}) — دوس على أي مقاول تشيله أو ترجعه</summary><div class="up-cons">${cons.map(([c, x]) => `<button type="button" class="up-con ${A.excl.has(c) ? 'off' : ''}" data-con="${esc(c)}">${esc(c)} <small>${x.a} من ${x.n}</small></button>`).join('')}</div></details>
         <div class="up-row"><button type="button" class="up-btn p" data-up="write-abs" ${rows.length && !A.busy ? '' : 'disabled'}>✍️ امسح القديم واكتب ${R.dayLabel} في شيت Absence fleet</button>${A.wrote ? `<span class="up-ok">${esc(A.wrote)}</span>` : `<span class="up-note">ظاهرين دلوقتي تحت في الداش بورد (ومعاهم واتساب). الكتابة في الشيت بتمسح كل الصفوف القديمة وتحط اليوم ده بس (الفيدباك اللي متكتب لنفس المندوب في نفس اليوم بيفضل).</span>`}</div></div>`;
     }
     box.innerHTML = `<div class="up-top"><div><h3 class="af-cardtitle">📥 رفع الإكسيل — المناديب اللي مستلمتش شغل</h3>
@@ -5066,7 +5090,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-up],[data-con]'); if (!b) return;
-    if (b.dataset.con != null) { const A = window.ABSU, c = b.dataset.con; A.excl.has(c) ? A.excl.delete(c) : A.excl.add(c); LSs('mw_abs_excl', [...A.excl]); absApply(); absDraw(); const d = document.querySelector('#abs-up .up-excl'); if (d) d.open = true; }
+    if (b.dataset.con != null) { const A = window.ABSU, c = b.dataset.con; A.excl.has(c) ? A.excl.delete(c) : A.excl.add(c); LSs('mw_abs_excl2', [...A.excl]); absApply(); absDraw(); const d = document.querySelector('#abs-up .up-excl'); if (d) d.open = true; }
     else if (b.dataset.up === 'write-abs') { if (window.confirm('هيتمسح كل الموجود في شيت Absence fleet ويتكتب ' + (window.ABSU.res ? window.ABSU.res.dayLabel : '') + ' بس. تكمل؟')) absWriteSheet(); }
     else if (b.dataset.up === 'write-lm') { if (window.confirm('هيتمسح محتوى تابات LM Report (ما عدا Missing) ويتكتب الملف الجديد. تكمل؟')) lmWriteSheet(); }
   });
