@@ -79,6 +79,11 @@ html, body, .mw-navbtn, .card, .k { transition: background-color .25s, color .25
 .afx-pvrow td { padding: 0 !important; } .afx-pv { padding: 12px; }
 
 /* Analysis */
+.an-pickbar { margin-bottom: var(--cds-gap-md); border-inline-start: 4px solid #E30613; }
+.an-add { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--color-border-line); background: var(--color-panel); color: var(--color-fg); max-width: 260px; }
+.an-hubl { font: inherit; font-weight: 700; background: none; border: 0; padding: 0; color: var(--color-fg); cursor: pointer; text-align: start; text-decoration: underline dotted; text-underline-offset: 3px; }
+.an-hubl:hover { color: #E30613; }
+
 .an-hero { position: relative; background: linear-gradient(120deg, #0b0b0f, #3a0408 70%, #8a0710); color: #fff; border-radius: 18px; padding: 22px 26px; margin-bottom: var(--cds-gap-md); }
 .an-hero h2 { margin: 0 0 6px; font-size: 30px; } .an-hero p { margin: 0; opacity: .85; } .an-hero .sec-logo { position: absolute; left: 22px; top: 18px; height: 30px; }
 .an-filter { display: grid; gap: 10px; margin: var(--cds-gap-md) 0; }
@@ -343,7 +348,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 19 Dec 2026 (3)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 19 Dec 2026 (4)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -5441,6 +5446,25 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     g += `<line x1="${L}" x2="${L}" y1="0" y2="${H - 4}" stroke="currentColor" stroke-opacity=".25"/>`;
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="an-svg">${g}</svg>`;
   }
+  // joined / still active / left per hub, side by side
+  function chartHubs(hubs) {
+    const rows = hubs.filter((h) => h.j).sort((a, b) => b.j - a.j), W = anW(), L = 150, R = 40, bh = 9, gap = 12, n = 3, rowH = n * bh + 4;
+    if (!rows.length) return '<p class="an-empty">مفيش بيانات.</p>';
+    if (rows.length === 1) {
+      const h = rows[0], items = [['Joined', h.j, '#E30613'], ['Still active', h.a, '#1f9d55'], ['Left', h.l, '#1F1F1F']], H = items.length * 46 + 10, x = d3.scaleLinear().domain([0, h.j || 1]).range([0, W - L - R]);
+      let g = ''; items.forEach(([t, v, c], i) => { const y = 6 + i * 46, w = x(v); g += svgTxt(L - 8, y + 16, t, { a: 'end', fs: 13, fw: 600 }) + `<rect x="${L}" y="${y}" width="${Math.max(2, w)}" height="32" rx="4" fill="${c}"/>` + svgTxt(L + w + 8, y + 17, v + (i ? '  (' + Math.round((100 * v) / (h.j || 1)) + '%)' : ''), { fw: 700, fs: 13 }); });
+      return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="an-svg">${g}</svg>`;
+    }
+    const H = rows.length * (rowH + gap) + 10, x = d3.scaleLinear().domain([0, d3.max(rows, (h) => h.j)]).range([0, W - L - R]);
+    let g = '';
+    rows.forEach((h, i) => {
+      const y = 4 + i * (rowH + gap);
+      g += svgTxt(L - 8, y + rowH / 2, h.hub, { a: 'end', fs: 12.5 });
+      [['j', '#E30613'], ['a', '#1f9d55'], ['l', '#1F1F1F']].forEach(([k, c], q) => { const w = x(h[k]); g += `<rect x="${L}" y="${y + q * (bh + 2)}" width="${Math.max(1.5, w)}" height="${bh}" fill="${c}"><title>${anEsc(h.hub)}: ${h[k]}</title></rect>` + svgTxt(L + w + 4, y + q * (bh + 2) + bh / 2 + 1, h[k], { fs: 10, fw: 700 }); });
+    });
+    g += `<line x1="${L}" x2="${L}" y1="0" y2="${H - 4}" stroke="currentColor" stroke-opacity=".25"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="an-svg">${g}</svg><div class="an-leg"><span><i style="background:#E30613"></i>Joined</span><span><i style="background:#1f9d55"></i>Still active</span><span><i style="background:#1F1F1F"></i>Left</span></div>`;
+  }
   function chartLine(rows) {
     const A = window.AN, W = anW(), H = 250, L = 34, R = 14, T = 26, B = 46;
     const days = []; for (let d = new Date(A.from + 'T00:00:00'); anIso(d) <= A.to; d.setDate(d.getDate() + 1)) days.push(anIso(d));
@@ -5479,9 +5503,16 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       ${A.busy ? `<p class="up-busy">⏳ ${anEsc(A.busy)}</p>` : ''}${A.msg ? `<p class="${A.err ? 'up-bad' : 'up-note'}">${anEsc(A.msg)}</p>` : ''}`;
     if (onlyUp) return;
     if (!A.rows) { body.innerHTML = ''; return; }
-    const rows = anScope(), hubs = anHubs(rows), left = rows.filter((r) => !r.a);
-    const reasons = d3.rollups(left, (v) => v.length, (r) => r.r).sort((a, b) => b[1] - a[1]).map((d) => d[0]);
-    const col = new Map(reasons.map((r, i) => [r, AN_COL[i % AN_COL.length]]));
+    const allRows = anScope(), hubs = anHubs(allRows);
+    // picked hubs drop out if the period / senior no longer has them
+    [...A.pick].forEach((h) => { if (!hubs.some((x) => x.hub === h)) A.pick.delete(h); });
+    const allLeft = allRows.filter((r) => !r.a);
+    const allReasons = d3.rollups(allLeft, (v) => v.length, (r) => r.r).sort((a, b) => b[1] - a[1]).map((d) => d[0]);
+    const col = new Map(allReasons.map((r, i) => [r, AN_COL[i % AN_COL.length]]));
+    // the analysis and the charts follow the picked hubs (all hubs when none is picked)
+    const rows = A.pick.size ? allRows.filter((r) => A.pick.has(r.h)) : allRows, left = rows.filter((r) => !r.a);
+    const chubs = A.pick.size ? hubs.filter((h) => A.pick.has(h.hub)) : hubs;
+    const reasons = allReasons.filter((r) => left.some((x) => x.r === r));
     const sm = anSenMap(), sens = [...new Set([...sm.values()])].sort();
     const months = [...new Set(A.rows.map((r) => r.j.slice(0, 7)))].sort().reverse().slice(0, 24);
     const mLbl = (m) => anMon[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
@@ -5500,17 +5531,23 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
         </div>
       </div>
       <p class="an-period">من <b>${anDMY(A.from)}</b> إلى <b>${anDMY(A.to)}</b>${A.sen !== 'all' ? ' · ' + anEsc(A.sen) : ''}</p>
+      <div class="af-card an-pickbar">
+        <div class="an-frow"><b>${A.pick.size ? '📍 التحليل لـ ' + A.pick.size + (A.pick.size === 1 ? ' فرع:' : ' فروع:') : '📍 التحليل لكل الفروع — اختار فرع أو أكتر:'}</b>
+          ${A.pick.size ? [...A.pick].map((h) => `<button type="button" class="an-chip on" data-anx="${anEsc(h)}">${anEsc(h)} ✕</button>`).join('') + '<button type="button" class="an-chip" data-ana="none">↩️ كل الفروع</button>' : ''}
+          <select data-an="addhub" class="an-add"><option value="">＋ ضيف فرع…</option>${hubs.filter((h) => !A.pick.has(h.hub)).slice().sort((a, b) => a.hub.localeCompare(b.hub)).map((h) => `<option value="${anEsc(h.hub)}">${anEsc(h.hub)} (${h.j})</option>`).join('')}</select>
+        </div>
+      </div>
       <div class="an-kpis">
         <div class="an-k"><span>نزلوا</span><b>${anF(rows.length)}</b><small>مندوب جديد</small></div>
         <div class="an-k ok"><span>مستمرين</span><b>${anF(rows.length - left.length)}</b><small>${ret}% من اللي نزلوا</small></div>
         <div class="an-k bad"><span>مشيوا</span><b>${anF(left.length)}</b><small>${rows.length ? 100 - ret : 0}% · يوزر اتقفل</small></div>
-        <div class="an-k"><span>الفروع</span><b>${hubs.length}</b><small>فرع نزل فيه مناديب</small></div>
+        <div class="an-k"><span>الفروع</span><b>${chubs.length}</b><small>${A.pick.size ? 'فرع مختار' : 'فرع نزل فيه مناديب'}</small></div>
         <div class="an-k"><span>أكتر سبب</span><b class="sm">${reasons[0] ? anEsc(reasons[0]) : '—'}</b><small>${reasons[0] ? left.filter((r) => r.r === reasons[0]).length + ' مندوب' : ''}</small></div>
       </div>
       <div class="an-grid">
-        <div class="af-card an-c"><h3>Hubs by Category <small>اللي مشيوا وأسبابهم في كل فرع</small></h3>${chartStack(hubs, reasons, col)}</div>
+        <div class="af-card an-c"><h3>Hubs by Category <small>اللي مشيوا وأسبابهم في كل فرع</small></h3>${chartStack(chubs, reasons, col)}</div>
         <div class="af-card an-c"><h3>Daily Total <small><button type="button" class="an-chip sm ${A.daily === 'join' ? 'on' : ''}" data-and="join">نزلوا كل يوم</button><button type="button" class="an-chip sm ${A.daily === 'left' ? 'on' : ''}" data-and="left">مشيوا كل يوم (آخر يوم شغل)</button></small></h3>${chartLine(rows)}</div>
-        <div class="af-card an-c"><h3>Total by Hub <small>اللي نزلوا في كل فرع</small></h3>${chartBars(hubs, 'j', '#E30613')}</div>
+        <div class="af-card an-c"><h3>${chubs.length === 1 ? 'Joined · Active · Left' : 'Total by Hub'} <small>${chubs.length === 1 ? anEsc(chubs[0].hub) : 'اللي نزلوا · مستمرين · مشيوا في كل فرع'}</small></h3>${chartHubs(chubs)}</div>
         <div class="af-card an-c"><h3>Share by Category <small>نسبة كل سبب من اللي مشيوا</small></h3>${chartDonut(left, reasons, col)}</div>
       </div>
       <div class="af-card">
@@ -5521,7 +5558,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
           <button type="button" class="afd-act xl" data-ana="xl">⬇️ Excel ${A.pick.size ? '(' + A.pick.size + ' فرع)' : '(كل الفروع)'}</button></span></div>
         <div data-an-pv></div>
         <div class="af-tablebox" style="max-height:34rem"><table class="af-table an-t"><thead><tr><th></th><th>الفرع</th><th>السنيور</th><th>نزلوا</th><th>مستمرين</th><th>مشيوا</th><th>الاستمرار</th><th>أسباب المشي</th></tr></thead><tbody>
-        ${vis.map((h) => `<tr class="${A.pick.has(h.hub) ? 'on' : ''}"><td><input type="checkbox" data-anh="${anEsc(h.hub)}" ${A.pick.has(h.hub) ? 'checked' : ''}></td><td><b>${anEsc(h.hub)}</b></td><td>${anEsc(h.sen || '—')}</td><td class="af-ltr"><b>${h.j}</b></td><td class="af-ltr an-okc">${h.a}</td><td class="af-ltr an-badc">${h.l}</td>
+        ${vis.map((h) => `<tr class="${A.pick.has(h.hub) ? 'on' : ''}"><td><input type="checkbox" data-anh="${anEsc(h.hub)}" ${A.pick.has(h.hub) ? 'checked' : ''}></td><td><button type="button" class="an-hubl" data-anpick="${anEsc(h.hub)}">${anEsc(h.hub)}</button></td><td>${anEsc(h.sen || '—')}</td><td class="af-ltr"><b>${h.j}</b></td><td class="af-ltr an-okc">${h.a}</td><td class="af-ltr an-badc">${h.l}</td>
           <td><span class="an-ret"><i style="width:${Math.round(h.ret * 100)}%"></i></span> <small>${Math.round(h.ret * 100)}%</small></td>
           <td class="an-rs">${h.rs.map(([r, n]) => `<span><i style="background:${col.get(r)}"></i>${anEsc(r)} <b>${n}</b></span>`).join('') || '—'}</td></tr>`).join('') || '<tr><td colspan="8" class="an-empty">مفيش مناديب نزلت في المدة دي.</td></tr>'}
         </tbody></table></div>
@@ -5582,17 +5619,26 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     else if (k === 'mfrom') A.from = t.value + '-01';
     else if (k === 'mto') { const [y, m] = t.value.split('-').map(Number); A.to = anIso(new Date(y, m, 0)); }
     else if (k === 'lm') A.lm = t.checked;
+    else if (k === 'addhub') { if (t.value) A.pick.add(t.value); }
     else if (t.dataset.anh != null) { t.checked ? A.pick.add(t.dataset.anh) : A.pick.delete(t.dataset.anh); }
     else return;
     if (A.from > A.to) [A.from, A.to] = [A.to, A.from];
     anDraw();
   });
+  // a click on a hub name: show that hub's analysis (Ctrl / ⌘ adds it to the picked ones) and go up to the charts
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#analysis [data-anpick]'); if (!b) return; const A = window.AN, h = b.dataset.anpick;
+    if (e.ctrlKey || e.metaKey) { A.pick.has(h) ? A.pick.delete(h) : A.pick.add(h); } else { A.pick.clear(); A.pick.add(h); }
+    A.io = null; anDraw(); const k = document.querySelector('#analysis .an-pickbar'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.an === 'q') { window.AN.q = t.value; clearTimeout(t._t); t._t = setTimeout(() => { anDraw(); const n = document.querySelector('[data-an="q"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); } });
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('#analysis [data-anp],#analysis [data-ans],#analysis [data-and],#analysis [data-ana]'); if (!b) return; const A = window.AN;
+    const b = e.target.closest('#analysis [data-anp],#analysis [data-ans],#analysis [data-and],#analysis [data-ana],#analysis [data-anx]'); if (!b) return; const A = window.AN;
     if (b.dataset.anp) anPreset(b.dataset.anp);
     else if (b.dataset.ans) { A.sen = b.dataset.ans; A.pick.clear(); }
     else if (b.dataset.and) A.daily = b.dataset.and;
+    else if (b.dataset.anx != null) A.pick.delete(b.dataset.anx);
+    else if (b.dataset.ana === 'none') { A.pick.clear(); A.io = null; }
     else if (b.dataset.ana === 'all') { const hubs = anHubs(anScope()).filter((h) => !A.q || h.hub.toLowerCase().includes(A.q.toLowerCase())); const all = hubs.every((h) => A.pick.has(h.hub)); hubs.forEach((h) => (all ? A.pick.delete(h.hub) : A.pick.add(h.hub))); }
     else if (b.dataset.ana === 'img') { if (!A.pick.size) return; A.io = { cols: A.pick.size >= 2 ? 2 : 1, th: 'dark', note: '', mode: 'sum' }; anDraw(); requestAnimationFrame(() => { const p = document.querySelector('[data-an-pv]'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
     else if (b.dataset.ana === 'xl') { anExcel(); return; }
