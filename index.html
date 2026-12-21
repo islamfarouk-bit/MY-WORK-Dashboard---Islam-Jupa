@@ -110,6 +110,16 @@ html, body, .mw-navbtn, .card, .k { transition: background-color .25s, color .25
 .an-okc { color: var(--color-ok); font-weight: 700; } .an-badc { color: #E30613; font-weight: 700; }
 .an-ret { display: inline-block; width: 70px; height: 8px; border-radius: 9px; background: color-mix(in srgb, #E30613 18%, transparent); overflow: hidden; vertical-align: middle; } .an-ret i { display: block; height: 100%; background: var(--color-ok); }
 .an-rs { font-size: 12.5px; } .an-rs span { display: inline-block; margin: 2px 8px 2px 0; white-space: nowrap; }
+
+/* repeated absences per hub */
+.rp-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; } .rp-sep { width: 1px; height: 22px; background: var(--color-border-line); margin: 0 4px; }
+.rp-hubs { display: grid; gap: 8px; max-height: 44rem; overflow: auto; }
+.rp-hub { border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-panel); }
+.rp-hub > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(170px, 1.2fr) 1fr 18px; gap: 12px; align-items: center; padding: 10px 14px; }
+.rp-hub > summary::-webkit-details-marker { display: none; }
+.rp-hn { display: grid; } .rp-hn small, .rp-cnt small { color: var(--color-fg-muted); font-weight: 400; } .rp-cnt b { color: #E30613; font-size: 20px; }
+.rp-bar2 { height: 8px; border-radius: 9px; background: color-mix(in srgb, #E30613 14%, transparent); overflow: hidden; } .rp-bar2 i { display: block; height: 100%; background: #E30613; }
+.rp-hub[open] > summary .bf-chev { transform: rotate(180deg); } .rp-t { margin: 0 0 6px; }
 html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
 body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
 .sa-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--color-fg-muted); margin: 0 0 10px; direction: rtl; }
@@ -348,7 +358,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 20 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 21 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -997,17 +1007,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     </div>
 
     <div class="af-card" style="margin-bottom: var(--cds-gap-md)">
-      <h3 class="af-cardtitle">أكتر المناديب غياباً على مدار الشهر</h3>
-      <p class="af-info">المناديب اللي غابوا أكتر من يوم في الشهر ده (من كل الأيام اللي اترفعت) — بيتفلتر حسب السينيور أو الهب اللي مختاره.</p>
-      <div class="af-tablebox" style="max-height: 26rem">
-        <table class="af-table" data-source="af_repeat" data-row-key="Star Id">
-          <thead><tr>
-            <th data-field="Full Name">المندوب</th><th data-field="HUB">الهب</th><th data-field="Agent">السينيور</th>
-            <th data-field="Contractor">المقاول</th><th data-field="Times">مرات الغياب</th><th data-field="Dates">الأيام</th><th>WhatsApp</th>
-          </tr></thead>
-          <tbody data-draw="af-repeat"></tbody>
-        </table>
-      </div>
+      <h3 class="af-cardtitle">المناديب اللي غيابهم اتكرر — متقسمين على الهبات</h3>
+      <div data-draw="af-rep-hubs"></div>
     </div>
 
     <div class="af-card">
@@ -2019,8 +2020,9 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   };
   const closeDlg = () => overlays.forEach((o) => { o.hidden = true; });
 
-  document.querySelectorAll('.af-table').forEach((tbl) => tbl.addEventListener('click', (ev) => {
-    const btn = ev.target.closest('.af-sendbtn');
+  // one listener for every Absence table, also the ones drawn later (repeated absences per hub)
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.af-table .af-sendbtn');
     if (!btn || btn.disabled) return;
     const g = dash.data('absences');
     if (g.status !== 'ok') return;
@@ -2030,7 +2032,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     overlays.forEach((o) => { o.hidden = false; });
     dash.draw('tpl-name'); dash.draw('wa-target'); dash.draw('wa-sender'); dash.draw('wa-queue');
     requestAnimationFrame(() => { if (tplBtns[0]) pickTpl(tplBtns[0]); });
-  }));
+  });
 
   const bulkBtns = document.querySelectorAll('.af-bulkbtn');
   const allBoxes = document.querySelectorAll('.af-all');
@@ -5275,7 +5277,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   window.afMonthRows = () => { const ds = window.afDays(); if (!ds.length) return []; const m = Math.floor(afDayKey(ds[0]) / 100); return window.afAllRows().filter((r) => Math.floor(afDayKey(r['Date']) / 100) === m); };
   window.afScope = () => { const d = window.afScopeDay(); return d === 'month' ? window.afMonthRows() : window.afAllRows().filter((r) => r['Date'] === d); };
   window.afScopeLabel = () => { const d = window.afScopeDay(); if (d !== 'month') return 'يوم ' + d; const ds = window.afDays(); const m = ds[0] ? ds[0].split('-')[1] : ''; return 'شهر ' + m + ' (' + new Set(window.afMonthRows().map((r) => r['Date'])).size + ' يوم)'; };
-  const AF_REDRAW = ['af-days', 'tot', 'n-belal', 'n-islam', 'n-gamal', 'n-saied', 'n-ahmed', 'af-period', 'af-drill', 'af-offices', 'af-repeat', 'rows', 'empty-note', 'bulk-count', 'agent-info'];
+  const AF_REDRAW = ['af-days', 'tot', 'n-belal', 'n-islam', 'n-gamal', 'n-saied', 'n-ahmed', 'af-period', 'af-drill', 'af-offices', 'af-repeat', 'af-rep-hubs', 'rows', 'empty-note', 'bulk-count', 'agent-info'];
   window.afSetDay = (d) => { window.AF.day = d; window.AF.off = ''; AF_REDRAW.forEach((n) => dash.draw(n)); };
 
   dash.draw('af-days', (box) => {
@@ -5676,5 +5678,56 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   anLoad().then((k) => { if (k && k.rows && !window.AN.rows) { window.AN.rows = k.rows; window.AN.name = k.name; anPreset('month'); anDraw(); } });
 </script>
 
+
+<script>
+  // ===================== Repeated absences per hub (month or week) =====================
+  window.AF.rp = window.AF.rp || { per: 'month', min: 2, open: new Set(), all: false };
+  const rpDate = (d) => { const k = window.afDayKey(d); return k ? new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100) : null; };
+  const rpRows = () => {
+    const P = window.AF.rp, ds = window.afDays(); if (!ds.length) return { rows: [], label: '' };
+    const last = rpDate(ds[0]);
+    if (P.per === 'week') { const from = new Date(last); from.setDate(from.getDate() - 6); const f = window.afDayKey, fk = from.getFullYear() * 10000 + (from.getMonth() + 1) * 100 + from.getDate(); return { rows: window.afAllRows().filter((r) => f(r['Date']) >= fk && f(r['Date']) <= f(ds[0])), label: 'آخر أسبوع (' + from.getDate() + '-' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][from.getMonth()] + ' ← ' + ds[0] + ')' }; }
+    return { rows: window.afMonthRows(), label: 'شهر ' + ds[0].split('-')[1] };
+  };
+  const rpData = () => {
+    const A = window.AF, P = A.rp, { rows, label } = rpRows();
+    const r2 = rows.filter((r) => (A.agent === 'all' || r['Agent'] === A.agent) && (!A.hub || r['HUB'] === A.hub));
+    const stars = d3.rollups(r2, (v) => { const dates = [...new Set(v.map((r) => r['Date']))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b)); const l = v[v.length - 1]; return { id: l['Star Id'], name: l['Full Name'] || l['Star Id'], hub: l['HUB'] || '—', sen: l['Agent'] || '', con: l['Contractor'] || '', veh: l['Vehicle Type'] || '', fawry: l['Fawry'], last: l, n: dates.length, dates }; }, (r) => r['Star Id']).map((x) => x[1]).filter((x) => x.n >= P.min);
+    const hubs = d3.groups(stars, (x) => x.hub).map(([hub, v]) => ({ hub, sen: v[0].sen, v: v.sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name))), tot: d3.sum(v, (x) => x.n), max: d3.max(v, (x) => x.n) })).sort((a, b) => b.v.length - a.v.length || b.tot - a.tot);
+    return { hubs, stars, label, days: new Set(r2.map((r) => r['Date'])).size };
+  };
+  dash.draw('af-rep-hubs', (box) => {
+    const A = window.AF, P = A.rp, D = rpData(), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const chip = (k, v, t) => `<button type="button" class="afx-day${P[k] === v ? ' on' : ''}" data-rp="${k}" data-v="${v}">${t}</button>`;
+    let h = `<div class="rp-bar">${chip('per', 'month', '🗓️ الشهر')}${chip('per', 'week', '📅 آخر أسبوع')}<span class="rp-sep"></span>${chip('min', 2, 'غاب 2+ مرات')}${chip('min', 3, '3+ مرات')}${chip('min', 4, '4+ مرات')}
+      <span class="rp-sep"></span><button type="button" class="afx-day" data-rp="all">${P.all ? '⊖ اقفل الكل' : '⊕ افتح الكل'}</button><button type="button" class="afd-act xl" data-rp="xl" ${D.stars.length ? '' : 'disabled'}>⬇️ Excel</button></div>
+      <p class="af-info">${esc(D.label)} · ${D.days} يوم مرفوع${A.agent !== 'all' ? ' · ' + esc(A.agent) : ''}${A.hub ? ' · ' + esc(A.hub) : ''} — <b>${D.stars.length}</b> مندوب غيابه اتكرر في <b>${D.hubs.length}</b> هب</p>`;
+    if (!D.hubs.length) { box.innerHTML = h + '<p class="af-empty">مفيش مندوب غاب ' + P.min + ' مرات أو أكتر في المدة دي.</p>'; return; }
+    const mx = D.hubs[0].v.length;
+    h += '<div class="rp-hubs">' + D.hubs.map((g) => `<details class="rp-hub" data-rphub="${esc(g.hub)}" ${P.all || P.open.has(g.hub) ? 'open' : ''}>
+      <summary><span class="rp-hn"><b>${esc(g.hub)}</b><small>${esc(g.sen || 'Not set')}</small></span>
+        <span class="rp-cnt"><b>${g.v.length}</b> مندوب <small>· ${g.tot} غياب · أعلى ${g.max} مرات</small></span>
+        <span class="rp-bar2"><i style="width:${Math.round((100 * g.v.length) / mx)}%"></i></span><span class="bf-chev">⌄</span></summary>
+      <table class="af-table rp-t"><thead><tr><th>المندوب</th><th>الرقم</th><th>المقاول</th><th>العربية</th><th>مرات</th><th>الأيام</th><th></th></tr></thead><tbody>
+      ${g.v.map((x) => { const intl = window.afPhone(x.fawry); return `<tr><td><b>${esc(x.name)}</b></td><td class="af-ltr">${intl ? window.afLocal(intl) : esc(x.fawry || '—')}</td><td>${esc(x.con)}</td><td>${esc(x.veh)}</td>
+        <td><span class="af-times${x.n > 2 ? '' : ' t2'}">${x.n}</span></td><td class="af-dates">${x.dates.map(esc).join(' · ')}</td>
+        <td>${intl ? `<button type="button" class="af-sendbtn" data-key="${esc(window.afKey(x.last))}">Send WhatsApp</button>` : ''}</td></tr>`; }).join('')}
+      </tbody></table></details>`).join('') + '</div>';
+    box.innerHTML = h;
+    box.querySelectorAll('details.rp-hub').forEach((d) => d.addEventListener('toggle', () => { d.open ? P.open.add(d.dataset.rphub) : P.open.delete(d.dataset.rphub); }));
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rp]'); if (!b) return; const P = window.AF.rp, k = b.dataset.rp;
+    if (k === 'per') P.per = b.dataset.v; else if (k === 'min') P.min = +b.dataset.v; else if (k === 'all') { P.all = !P.all; P.open.clear(); }
+    else if (k === 'xl') {
+      const D = rpData(), stamp = (P.per === 'week' ? 'week-' : 'month-') + (window.afDays()[0] || '');
+      const sum = [['HUB', 'Senior', 'Repeated couriers', 'Absences', 'Most times']].concat(D.hubs.map((g) => [g.hub, g.sen, g.v.length, g.tot, g.max]));
+      const det = [['HUB', 'Senior', 'Star Id', 'Full Name', 'Phone', 'Contractor', 'Vehicle Type', 'Times absent', 'Days']].concat(D.hubs.flatMap((g) => g.v.map((x) => { const i = window.afPhone(x.fawry); return [g.hub, g.sen, x.id, x.name, i ? window.afLocal(i) : String(x.fawry || ''), x.con, x.veh, x.n, x.dates.join(' · ')]; })));
+      window.mwDownload(window.mwXlsxBlob([{ name: 'Per hub', rows: sum }, { name: 'Couriers', rows: det }]), 'Repeated-absence-' + stamp + '.xlsx');
+      return;
+    }
+    dash.draw('af-rep-hubs');
+  });
+</script>
 </body>
 </html>
