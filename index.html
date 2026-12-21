@@ -112,6 +112,13 @@ html, body, .mw-navbtn, .card, .k { transition: background-color .25s, color .25
 .an-rs { font-size: 12.5px; } .an-rs span { display: inline-block; margin: 2px 8px 2px 0; white-space: nowrap; }
 
 /* repeated absences per hub */
+.rp-q { margin-inline-start: auto; min-width: 220px; }
+.rp-sel { background: color-mix(in srgb, #E30613 8%, var(--color-panel)); border: 1px solid color-mix(in srgb, #E30613 35%, transparent); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .rp-big { color: #E30613; font-size: 22px; }
+.rp-urg { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, #E30613 14%, transparent), transparent); } .rp-urg > small { color: var(--color-fg-muted); flex-basis: 100%; margin-top: -6px; }
+.rp-uh { font: inherit; font-size: 13px; display: inline-flex; gap: 6px; align-items: baseline; border: 1px solid #E30613; background: var(--color-panel); color: var(--color-fg); border-radius: 12px; padding: 6px 12px; cursor: pointer; } .rp-uh span { color: var(--color-fg-muted); font-size: 11px; } .rp-uh b { color: #E30613; font-size: 18px; } .rp-uh small { color: var(--color-fg-muted); font-size: 11px; }
+.rp-ub { display: inline-block; background: #E30613; color: #fff; font-size: 11px; border-radius: 6px; padding: 1px 6px; vertical-align: middle; }
+.rp-ago { color: var(--color-fg-muted); font-size: 11px; }
+
 .rp-days { display: flex; flex-wrap: wrap; gap: 4px; } .rp-d { font-size: 12px; background: color-mix(in srgb, #E30613 10%, transparent); color: var(--color-fg); border: 1px solid color-mix(in srgb, #E30613 35%, transparent); border-radius: 8px; padding: 2px 8px; white-space: nowrap; } .rp-d b { color: #E30613; }
 .rp-strip { display: flex; gap: 2px; margin-top: 5px; direction: ltr; justify-content: flex-end; } .rp-strip i { width: 10px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--color-fg) 12%, transparent); } .rp-strip i.ab { background: #E30613; }
 
@@ -361,7 +368,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 21 Dec 2026 (2)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 21 Dec 2026 (3)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -1991,7 +1998,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   // Controls: agent tiles, search, dialog.
   const tiles = document.querySelectorAll('.af-tile');
   const afRefresh = () => {
-    ['rows', 'empty-note', 'agent-info', 'af-drill', 'af-repeat'].forEach((n) => dash.draw(n));
+    ['rows', 'empty-note', 'agent-info', 'af-drill', 'af-repeat', 'af-rep-hubs', 'af-offices'].forEach((n) => dash.draw(n));
     if (window.afSyncSel) window.afSyncSel();
   };
   window.afSetAgent = (agent) => {
@@ -5684,8 +5691,13 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 
 <script>
   // ===================== Repeated absences per hub (month or week) =====================
-  window.AF.rp = window.AF.rp || { per: 'month', min: 2, open: new Set(), all: true };
+  window.AF.rp = window.AF.rp || { per: 'month', min: 2, open: new Set(), all: true, q: '' };
   const rpWd = (d) => { const k = window.afDayKey(d); if (!k) return ''; const t = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); return ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'][t.getDay()]; };
+  // joined date as 26-Nov-2026 and how long ago
+  const rpJoin = (v) => { const d = window.mwDate ? window.mwDate(v) : null; if (!d) return String(v || '—'); const days = Math.floor((Date.now() - d) / 864e5); return d.getDate() + '-' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + '-' + d.getFullYear() + '<br><small class="rp-ago">' + (days < 31 ? 'من ' + days + ' يوم' : days < 365 ? 'من ' + Math.round(days / 30) + ' شهر' : 'من ' + (days / 365).toFixed(1) + ' سنة') + '</small>'; };
+  let rpHadFocus = false;
+  const rpFocus = (box) => { if (!rpHadFocus) return; const n = box.querySelector('[data-rpq]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } rpHadFocus = false; };
+  document.addEventListener('input', (e) => { const t = e.target; if (!t.matches || !t.matches('[data-rpq]')) return; window.AF.rp.q = t.value; clearTimeout(t._t); t._t = setTimeout(() => { rpHadFocus = true; dash.draw('af-rep-hubs'); }, 250); });
   const rpDate = (d) => { const k = window.afDayKey(d); return k ? new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100) : null; };
   const rpRows = () => {
     const P = window.AF.rp, ds = window.afDays(); if (!ds.length) return { rows: [], label: '' };
@@ -5696,40 +5708,58 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   const rpData = () => {
     const A = window.AF, P = A.rp, { rows, label } = rpRows();
     const r2 = rows.filter((r) => (A.agent === 'all' || r['Agent'] === A.agent) && (!A.hub || r['HUB'] === A.hub));
-    const stars = d3.rollups(r2, (v) => { const dates = [...new Set(v.map((r) => r['Date']))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b)); const l = v[v.length - 1]; return { id: l['Star Id'], name: l['Full Name'] || l['Star Id'], hub: l['HUB'] || '—', sen: l['Agent'] || '', con: l['Contractor'] || '', veh: l['Vehicle Type'] || '', fawry: l['Fawry'], last: l, n: dates.length, dates }; }, (r) => r['Star Id']).map((x) => x[1]).filter((x) => x.n >= P.min);
-    const hubs = d3.groups(stars, (x) => x.hub).map(([hub, v]) => ({ hub, sen: v[0].sen, v: v.sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name))), tot: d3.sum(v, (x) => x.n), max: d3.max(v, (x) => x.n) })).sort((a, b) => b.v.length - a.v.length || b.tot - a.tot);
+    const all = d3.rollups(r2, (v) => { const dates = [...new Set(v.map((r) => r['Date']))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b)); const l = v[v.length - 1]; return { id: l['Star Id'], name: l['Full Name'] || l['Star Id'], hub: l['HUB'] || '—', sen: l['Agent'] || '', con: l['Contractor'] || '', veh: l['Vehicle Type'] || '', join: l['Joined At'] || (v.find((r) => r['Joined At']) || {})['Joined At'] || '', fawry: l['Fawry'], last: l, n: dates.length, dates }; }, (r) => r['Star Id']).map((x) => x[1]);
+    // absent couriers per hub in the period (all of them, repeated or not) — the Urgent order
+    const absBy = d3.rollup(all, (v) => v.length, (x) => x.hub), absDays = d3.rollup(r2, (v) => v.length, (r) => r['HUB'] || '—');
+    const stars = all.filter((x) => x.n >= P.min);
+    const q = String(P.q || '').trim().toLowerCase();
+    let hubs = d3.groups(stars, (x) => x.hub).map(([hub, v]) => ({ hub, sen: v[0].sen, abs: absBy.get(hub) || 0, absRows: absDays.get(hub) || 0, v: v.sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name))), tot: d3.sum(v, (x) => x.n), max: d3.max(v, (x) => x.n) }))
+      .sort((a, b) => b.abs - a.abs || b.v.length - a.v.length || b.tot - a.tot);
+    // Urgent rank over all hubs (of the chosen senior), even when one hub is picked
+    const rAll = rows.filter((r) => A.agent === 'all' || r['Agent'] === A.agent);
+    const order = d3.rollups(rAll, (v) => new Set(v.map((r) => r['Star Id'])).size, (r) => r['HUB'] || '—').sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+    hubs.forEach((h) => { h.rank = order.indexOf(h.hub) + 1; h.urgent = h.rank > 0 && h.rank <= 5; });
+    const urgent = hubs.filter((h) => h.urgent).slice(0, 5);
+    if (q) hubs = hubs.filter((h) => h.hub.toLowerCase().includes(q) || String(h.sen).toLowerCase().includes(q));
     const dlist = [...new Set(rows.map((r) => r['Date']))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b));
-    return { hubs, stars, label, days: new Set(r2.map((r) => r['Date'])).size, dlist };
+    return { hubs, urgent, stars: q ? hubs.flatMap((h) => h.v) : stars, label, days: new Set(r2.map((r) => r['Date'])).size, dlist };
   };
   dash.draw('af-rep-hubs', (box) => {
     const A = window.AF, P = A.rp, D = rpData(), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const chip = (k, v, t) => `<button type="button" class="afx-day${P[k] === v ? ' on' : ''}" data-rp="${k}" data-v="${v}">${t}</button>`;
     let h = `<div class="rp-bar">${chip('per', 'month', '🗓️ الشهر')}${chip('per', 'week', '📅 آخر أسبوع')}<span class="rp-sep"></span>${chip('min', 2, 'غاب 2+ مرات')}${chip('min', 3, '3+ مرات')}${chip('min', 4, '4+ مرات')}
-      <span class="rp-sep"></span><button type="button" class="afx-day" data-rp="all">${P.all ? '⊖ اقفل الكل' : '⊕ افتح الكل'}</button><button type="button" class="afd-act xl" data-rp="xl" ${D.stars.length ? '' : 'disabled'}>⬇️ Excel</button></div>
-      <p class="af-info">${esc(D.label)} · ${D.days} يوم مرفوع${A.agent !== 'all' ? ' · ' + esc(A.agent) : ''}${A.hub ? ' · ' + esc(A.hub) : ''} — <b>${D.stars.length}</b> مندوب غيابه اتكرر في <b>${D.hubs.length}</b> هب</p>`;
-    if (!D.hubs.length) { box.innerHTML = h + '<p class="af-empty">مفيش مندوب غاب ' + P.min + ' مرات أو أكتر في المدة دي.</p>'; return; }
-    const mx = D.hubs[0].v.length;
+      <span class="rp-sep"></span><button type="button" class="afx-day" data-rp="all">${P.all ? '⊖ اقفل الكل' : '⊕ افتح الكل'}</button><button type="button" class="afd-act xl" data-rp="xl" ${D.stars.length ? '' : 'disabled'}>⬇️ Excel</button>
+      <input type="search" class="sn-search rp-q" data-rpq placeholder="🔎 ابحث عن هب أو سنيور" value="${esc(P.q || '')}"></div>
+      ${A.hub ? `<div class="rp-sel">📍 الهب المختار: <b>${esc(A.hub)}</b> — <b class="rp-big">${D.stars.length}</b> مندوب غيابه اتكرر ${D.hubs[0] ? '· ' + D.hubs[0].abs + ' مندوب غاب في المدة' : ''} <button type="button" class="afx-day" data-rp="unhub">✕ كل الهبات</button></div>` : ''}
+      ${!A.hub && !P.q && D.urgent.length ? `<div class="rp-urg"><b>🚨 Urgent Hubs</b><small>أكتر هبات فيها مناديب غايبة في المدة</small>${D.urgent.map((h) => `<button type="button" class="rp-uh" data-rpgo="${esc(h.hub)}"><span>#${h.rank}</span>${esc(h.hub)}<b>${h.abs}</b><small>غايب · ${h.v.length} متكرر</small></button>`).join('')}</div>` : ''}
+      <p class="af-info">${esc(D.label)} · ${D.days} يوم مرفوع${A.agent !== 'all' ? ' · ' + esc(A.agent) : ''}${P.q ? ' · بحث: ' + esc(P.q) : ''} — <b>${D.stars.length}</b> مندوب غيابه اتكرر في <b>${D.hubs.length}</b> هب · مترتبين من الأكتر غياب</p>`;
+    if (!D.hubs.length) { box.innerHTML = h + '<p class="af-empty">' + (P.q ? 'مفيش هب بالاسم ده فيه غياب متكرر.' : 'مفيش مندوب غاب ' + P.min + ' مرات أو أكتر في المدة دي' + (A.hub ? ' في ' + esc(A.hub) : '') + '.') + '</p>'; rpFocus(box); return; }
+    const mx = d3.max(D.hubs, (g) => g.abs) || 1;
     h += '<div class="rp-hubs">' + D.hubs.map((g) => `<details class="rp-hub" data-rphub="${esc(g.hub)}" ${P.all || P.open.has(g.hub) ? 'open' : ''}>
-      <summary><span class="rp-hn"><b>${esc(g.hub)}</b><small>${esc(g.sen || 'Not set')}</small></span>
-        <span class="rp-cnt"><b>${g.v.length}</b> مندوب <small>· ${g.tot} غياب · أعلى ${g.max} مرات · الأيام: ${[...new Set(g.v.flatMap((x) => x.dates))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b)).map((d) => '<bdi dir="ltr">' + esc(d) + '</bdi>').join(' · ')}</small></span>
-        <span class="rp-bar2"><i style="width:${Math.round((100 * g.v.length) / mx)}%"></i></span><span class="bf-chev">⌄</span></summary>
-      <table class="af-table rp-t"><thead><tr><th>المندوب</th><th>الرقم</th><th>المقاول</th><th>العربية</th><th>مرات</th><th>الأيام اللي غاب فيها</th><th></th></tr></thead><tbody>
-      ${g.v.map((x) => { const intl = window.afPhone(x.fawry), set = new Set(x.dates); return `<tr><td><b>${esc(x.name)}</b></td><td class="af-ltr">${intl ? window.afLocal(intl) : esc(x.fawry || '—')}</td><td>${esc(x.con)}</td><td>${esc(x.veh)}</td>
+      <summary><span class="rp-hn"><b>${g.urgent ? '<span class="rp-ub">🚨 Urgent #' + g.rank + '</span> ' : ''}${esc(g.hub)}</b><small>${esc(g.sen || 'Not set')} · ${g.abs} مندوب غاب في المدة</small></span>
+        <span class="rp-cnt"><b>${g.v.length}</b> مندوب اتكرر غيابه <small>· ${g.tot} غياب · أعلى ${g.max} مرات · الأيام: ${[...new Set(g.v.flatMap((x) => x.dates))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b)).map((d) => '<bdi dir="ltr">' + esc(d) + '</bdi>').join(' · ')}</small></span>
+        <span class="rp-bar2" title="مناديب غايبة"><i style="width:${Math.round((100 * g.abs) / mx)}%"></i></span><span class="bf-chev">⌄</span></summary>
+      <table class="af-table rp-t"><thead><tr><th>المندوب</th><th>الرقم</th><th>تاريخ الانضمام</th><th>المقاول</th><th>العربية</th><th>مرات</th><th>الأيام اللي غاب فيها</th><th></th></tr></thead><tbody>
+      ${g.v.map((x) => { const intl = window.afPhone(x.fawry), set = new Set(x.dates); return `<tr><td><b>${esc(x.name)}</b></td><td class="af-ltr">${intl ? window.afLocal(intl) : esc(x.fawry || '—')}</td><td class="af-ltr">${rpJoin(x.join)}</td><td>${esc(x.con)}</td><td>${esc(x.veh)}</td>
         <td><span class="af-times${x.n > 2 ? '' : ' t2'}">${x.n}</span></td>
         <td><div class="rp-days">${x.dates.map((d) => `<span class="rp-d">${rpWd(d)} <b dir="ltr">${esc(d)}</b></span>`).join('')}</div>
           ${D.dlist.length > 1 && D.dlist.length <= 31 ? `<div class="rp-strip" title="كل الأيام المرفوعة: الأحمر = غاب">${D.dlist.map((d) => `<i class="${set.has(d) ? 'ab' : ''}" title="${esc(d)}${set.has(d) ? ' — غاب' : ''}"></i>`).join('')}</div>` : ''}</td>
         <td>${intl ? `<button type="button" class="af-sendbtn" data-key="${esc(window.afKey(x.last))}">Send WhatsApp</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></details>`).join('') + '</div>';
     box.innerHTML = h;
+    rpFocus(box);
     box.querySelectorAll('details.rp-hub').forEach((d) => d.addEventListener('toggle', () => { d.open ? P.open.add(d.dataset.rphub) : P.open.delete(d.dataset.rphub); }));
   });
   document.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-rpgo]');
+    if (go) { const P = window.AF.rp; P.q = go.dataset.rpgo; P.open.add(go.dataset.rpgo); dash.draw('af-rep-hubs'); return; }
     const b = e.target.closest('[data-rp]'); if (!b) return; const P = window.AF.rp, k = b.dataset.rp;
     if (k === 'per') P.per = b.dataset.v; else if (k === 'min') P.min = +b.dataset.v; else if (k === 'all') { P.all = !P.all; P.open.clear(); }
+    else if (k === 'unhub') { window.afSetHub(''); return; }
     else if (k === 'xl') {
       const D = rpData(), stamp = (P.per === 'week' ? 'week-' : 'month-') + (window.afDays()[0] || '');
-      const sum = [['HUB', 'Senior', 'Repeated couriers', 'Absences', 'Most times']].concat(D.hubs.map((g) => [g.hub, g.sen, g.v.length, g.tot, g.max]));
-      const det = [['HUB', 'Senior', 'Star Id', 'Full Name', 'Phone', 'Contractor', 'Vehicle Type', 'Times absent', 'Days']].concat(D.hubs.flatMap((g) => g.v.map((x) => { const i = window.afPhone(x.fawry); return [g.hub, g.sen, x.id, x.name, i ? window.afLocal(i) : String(x.fawry || ''), x.con, x.veh, x.n, x.dates.map((d) => rpWd(d) + ' ' + d).join(' · ')]; })));
+      const sum = [['Rank', 'HUB', 'Senior', 'Absent couriers', 'Repeated couriers', 'Repeated absences', 'Most times', 'Urgent']].concat(D.hubs.map((g) => [g.rank, g.hub, g.sen, g.abs, g.v.length, g.tot, g.max, g.urgent ? 'Urgent' : '']));
+      const det = [['HUB', 'Senior', 'Star Id', 'Full Name', 'Phone', 'Joined At', 'Contractor', 'Vehicle Type', 'Times absent', 'Days']].concat(D.hubs.flatMap((g) => g.v.map((x) => { const i = window.afPhone(x.fawry); return [g.hub, g.sen, x.id, x.name, i ? window.afLocal(i) : String(x.fawry || ''), String(rpJoin(x.join)).split('<br>')[0], x.con, x.veh, x.n, x.dates.map((d) => rpWd(d) + ' ' + d).join(' · ')]; })));
       window.mwDownload(window.mwXlsxBlob([{ name: 'Per hub', rows: sum }, { name: 'Couriers', rows: det }]), 'Repeated-absence-' + stamp + '.xlsx');
       return;
     }
