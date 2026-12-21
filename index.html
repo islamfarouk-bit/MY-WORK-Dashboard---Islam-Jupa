@@ -112,6 +112,9 @@ html, body, .mw-navbtn, .card, .k { transition: background-color .25s, color .25
 .an-rs { font-size: 12.5px; } .an-rs span { display: inline-block; margin: 2px 8px 2px 0; white-space: nowrap; }
 
 /* repeated absences per hub */
+.rp-days { display: flex; flex-wrap: wrap; gap: 4px; } .rp-d { font-size: 12px; background: color-mix(in srgb, #E30613 10%, transparent); color: var(--color-fg); border: 1px solid color-mix(in srgb, #E30613 35%, transparent); border-radius: 8px; padding: 2px 8px; white-space: nowrap; } .rp-d b { color: #E30613; }
+.rp-strip { display: flex; gap: 2px; margin-top: 5px; direction: ltr; justify-content: flex-end; } .rp-strip i { width: 10px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--color-fg) 12%, transparent); } .rp-strip i.ab { background: #E30613; }
+
 .rp-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; } .rp-sep { width: 1px; height: 22px; background: var(--color-border-line); margin: 0 4px; }
 .rp-hubs { display: grid; gap: 8px; max-height: 44rem; overflow: auto; }
 .rp-hub { border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-panel); }
@@ -358,7 +361,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 21 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 21 Dec 2026 (2)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -5681,7 +5684,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 
 <script>
   // ===================== Repeated absences per hub (month or week) =====================
-  window.AF.rp = window.AF.rp || { per: 'month', min: 2, open: new Set(), all: false };
+  window.AF.rp = window.AF.rp || { per: 'month', min: 2, open: new Set(), all: true };
+  const rpWd = (d) => { const k = window.afDayKey(d); if (!k) return ''; const t = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); return ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'][t.getDay()]; };
   const rpDate = (d) => { const k = window.afDayKey(d); return k ? new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100) : null; };
   const rpRows = () => {
     const P = window.AF.rp, ds = window.afDays(); if (!ds.length) return { rows: [], label: '' };
@@ -5694,7 +5698,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     const r2 = rows.filter((r) => (A.agent === 'all' || r['Agent'] === A.agent) && (!A.hub || r['HUB'] === A.hub));
     const stars = d3.rollups(r2, (v) => { const dates = [...new Set(v.map((r) => r['Date']))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b)); const l = v[v.length - 1]; return { id: l['Star Id'], name: l['Full Name'] || l['Star Id'], hub: l['HUB'] || '—', sen: l['Agent'] || '', con: l['Contractor'] || '', veh: l['Vehicle Type'] || '', fawry: l['Fawry'], last: l, n: dates.length, dates }; }, (r) => r['Star Id']).map((x) => x[1]).filter((x) => x.n >= P.min);
     const hubs = d3.groups(stars, (x) => x.hub).map(([hub, v]) => ({ hub, sen: v[0].sen, v: v.sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name))), tot: d3.sum(v, (x) => x.n), max: d3.max(v, (x) => x.n) })).sort((a, b) => b.v.length - a.v.length || b.tot - a.tot);
-    return { hubs, stars, label, days: new Set(r2.map((r) => r['Date'])).size };
+    const dlist = [...new Set(rows.map((r) => r['Date']))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b));
+    return { hubs, stars, label, days: new Set(r2.map((r) => r['Date'])).size, dlist };
   };
   dash.draw('af-rep-hubs', (box) => {
     const A = window.AF, P = A.rp, D = rpData(), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -5706,11 +5711,13 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     const mx = D.hubs[0].v.length;
     h += '<div class="rp-hubs">' + D.hubs.map((g) => `<details class="rp-hub" data-rphub="${esc(g.hub)}" ${P.all || P.open.has(g.hub) ? 'open' : ''}>
       <summary><span class="rp-hn"><b>${esc(g.hub)}</b><small>${esc(g.sen || 'Not set')}</small></span>
-        <span class="rp-cnt"><b>${g.v.length}</b> مندوب <small>· ${g.tot} غياب · أعلى ${g.max} مرات</small></span>
+        <span class="rp-cnt"><b>${g.v.length}</b> مندوب <small>· ${g.tot} غياب · أعلى ${g.max} مرات · الأيام: ${[...new Set(g.v.flatMap((x) => x.dates))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b)).map((d) => '<bdi dir="ltr">' + esc(d) + '</bdi>').join(' · ')}</small></span>
         <span class="rp-bar2"><i style="width:${Math.round((100 * g.v.length) / mx)}%"></i></span><span class="bf-chev">⌄</span></summary>
-      <table class="af-table rp-t"><thead><tr><th>المندوب</th><th>الرقم</th><th>المقاول</th><th>العربية</th><th>مرات</th><th>الأيام</th><th></th></tr></thead><tbody>
-      ${g.v.map((x) => { const intl = window.afPhone(x.fawry); return `<tr><td><b>${esc(x.name)}</b></td><td class="af-ltr">${intl ? window.afLocal(intl) : esc(x.fawry || '—')}</td><td>${esc(x.con)}</td><td>${esc(x.veh)}</td>
-        <td><span class="af-times${x.n > 2 ? '' : ' t2'}">${x.n}</span></td><td class="af-dates">${x.dates.map(esc).join(' · ')}</td>
+      <table class="af-table rp-t"><thead><tr><th>المندوب</th><th>الرقم</th><th>المقاول</th><th>العربية</th><th>مرات</th><th>الأيام اللي غاب فيها</th><th></th></tr></thead><tbody>
+      ${g.v.map((x) => { const intl = window.afPhone(x.fawry), set = new Set(x.dates); return `<tr><td><b>${esc(x.name)}</b></td><td class="af-ltr">${intl ? window.afLocal(intl) : esc(x.fawry || '—')}</td><td>${esc(x.con)}</td><td>${esc(x.veh)}</td>
+        <td><span class="af-times${x.n > 2 ? '' : ' t2'}">${x.n}</span></td>
+        <td><div class="rp-days">${x.dates.map((d) => `<span class="rp-d">${rpWd(d)} <b dir="ltr">${esc(d)}</b></span>`).join('')}</div>
+          ${D.dlist.length > 1 && D.dlist.length <= 31 ? `<div class="rp-strip" title="كل الأيام المرفوعة: الأحمر = غاب">${D.dlist.map((d) => `<i class="${set.has(d) ? 'ab' : ''}" title="${esc(d)}${set.has(d) ? ' — غاب' : ''}"></i>`).join('')}</div>` : ''}</td>
         <td>${intl ? `<button type="button" class="af-sendbtn" data-key="${esc(window.afKey(x.last))}">Send WhatsApp</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></details>`).join('') + '</div>';
     box.innerHTML = h;
@@ -5722,7 +5729,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     else if (k === 'xl') {
       const D = rpData(), stamp = (P.per === 'week' ? 'week-' : 'month-') + (window.afDays()[0] || '');
       const sum = [['HUB', 'Senior', 'Repeated couriers', 'Absences', 'Most times']].concat(D.hubs.map((g) => [g.hub, g.sen, g.v.length, g.tot, g.max]));
-      const det = [['HUB', 'Senior', 'Star Id', 'Full Name', 'Phone', 'Contractor', 'Vehicle Type', 'Times absent', 'Days']].concat(D.hubs.flatMap((g) => g.v.map((x) => { const i = window.afPhone(x.fawry); return [g.hub, g.sen, x.id, x.name, i ? window.afLocal(i) : String(x.fawry || ''), x.con, x.veh, x.n, x.dates.join(' · ')]; })));
+      const det = [['HUB', 'Senior', 'Star Id', 'Full Name', 'Phone', 'Contractor', 'Vehicle Type', 'Times absent', 'Days']].concat(D.hubs.flatMap((g) => g.v.map((x) => { const i = window.afPhone(x.fawry); return [g.hub, g.sen, x.id, x.name, i ? window.afLocal(i) : String(x.fawry || ''), x.con, x.veh, x.n, x.dates.map((d) => rpWd(d) + ' ' + d).join(' · ')]; })));
       window.mwDownload(window.mwXlsxBlob([{ name: 'Per hub', rows: sum }, { name: 'Couriers', rows: det }]), 'Repeated-absence-' + stamp + '.xlsx');
       return;
     }
