@@ -155,7 +155,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     ob_dec:     { id: '1SPyq6wN2sMAV7OMLaud4FFSTO65RcE8DzAh1yz9y-U0', gid: '588959895', range: 'A1:I3000', name: 'Onboarding › Dec' },
     hub_sen:    { id: '1SPyq6wN2sMAV7OMLaud4FFSTO65RcE8DzAh1yz9y-U0', gid: '798658852', range: 'A1:B400', name: 'Onboarding › HUB VS SN' },
     needs:      { id: '1zORzf7IlgrLnFpysUU-SaYymXey7xaWhXgnOql0kem4', gid: '0', range: 'A1:Z1000', name: 'Needs Nov' },
-    replies:    { id: '1a7ERPXTCld5gYfqm1AJRuh-Z6OGG1H6bsOLIAe2wdcA', gid: '0', range: 'A1:B1008', name: 'My Replies' },
+    replies:    { id: '1a7ERPXTCld5gYfqm1AJRuh-Z6OGG1H6bsOLIAe2wdcA', gid: '0', range: 'A1:C1008', name: 'My Replies' },
     lm_hubs:    { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '0', range: 'A3:J200', name: 'LM Report › Email' },
     lm_target:  { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '2054329817', range: 'A2:H200', name: 'LM Report › Target' },
     lm_daily:   { id: '1MVXkZqiCHRbVr3ii2raFeMyIs7qMdh38hIEnEptBw2Q', gid: '244017875', range: 'A1:Z4', name: 'LM Report › last 15 days' },
@@ -374,7 +374,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 24 Dec 2026 (3)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 24 Dec 2026 (4)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -1031,6 +1031,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   .rp-form textarea { min-height: 84px; resize: vertical; }
   .rp-form .rp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } @media (max-width: 760px) { .rp-form .rp-two { grid-template-columns: 1fr; } }
   .rp-form .rp-fact { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .rp-tools2 { display: inline-flex; gap: 4px; } .rp-new.loc { background: #0e7490; }
+  .rp-card.editing { outline: 2px solid #7c3aed; outline-offset: -2px; } .rp-inedit { margin: 0; border: 0; padding: 4px 0 0; }
   .rp-newrow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; } .rp-del { font: inherit; font-size: 11.5px; border: 1px solid var(--color-border-line); background: transparent; color: var(--color-fg-muted); border-radius: 8px; padding: 2px 8px; cursor: pointer; }
   .rp-new { display: inline-block; font-size: 11px; font-weight: 700; background: #7c3aed; color: #fff; border-radius: 6px; padding: 1px 7px; margin-inline-start: 6px; vertical-align: middle; }
 </style>
@@ -4634,10 +4636,10 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       const clean = (x) => String(x ?? '').replace(/\r/g, '').trim();
       const rows = [];
       a.values.slice(1).forEach((v, i) => {
-        const en = clean(v[0]), ar = clean(v[1]);
-        if (en || ar) rows.push({ Row: i + 2, English: en, Arabic: ar });
+        const en = clean(v[0]), ar = clean(v[1]), tp = clean(v[2]);
+        if (en || ar) rows.push({ Row: i + 2, English: en, Arabic: ar, Topic: tp });
       });
-      return { columns: ['Row', 'English', 'Arabic'], rows };
+      return { columns: ['Row', 'English', 'Arabic', 'Topic'], rows };
     },
   });
 
@@ -4656,10 +4658,17 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     inputs: ['replies'],
     title: 'Replies by topic',
     description: 'Each reply with a topic picked by keyword rules on its text, first match wins (wallet, performance, shipments, documents, account, contractor, otherwise follow-up).',
-    fn: (rows) => rows.map((r) => {
-      const c = window.RP_CATS.find(([, , , re]) => re.test(r.English) || re.test(r.Arabic)) || window.RP_CATS[window.RP_CATS.length - 1];
-      return { Row: r.Row, Topic: r.Topic || c[1], English: r.English, Arabic: r.Arabic, New: r.New || 0 };
-    }),
+    fn: (rows) => {
+      const O = window.rpOvr ? window.rpOvr() : {}, out = [];
+      rows.forEach((r0) => {
+        let r = r0, local = 0;
+        if (!r0.New) { const o = O[window.rpKey(r0)]; if (o) { if (o.del) return; r = { ...r0, English: o.English, Arabic: o.Arabic, Topic: o.Topic }; local = 1; } }
+        const pick = window.RP_CATS.find(([k, l]) => r.Topic && (r.Topic === l || r.Topic === k || l.replace(/^\S+\s/, '') === r.Topic));
+        const c = pick || window.RP_CATS.find(([, , , re]) => re.test(r.English) || re.test(r.Arabic)) || window.RP_CATS[window.RP_CATS.length - 1];
+        out.push({ Row: r.Row, Topic: c[1], English: r.English, Arabic: r.Arabic, New: r.New || 0, Local: local, id: r.id || '', oEn: r0.English, oAr: r0.Arabic });
+      });
+      return out;
+    },
   });
 
   window.RP = { cat: '', q: '', lang: 'both' };
@@ -4712,9 +4721,9 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       node.append(text.slice(i));
     };
     if (!rows.length) { box.appendChild(el('p', 'bf-empty', 'مفيش ردود مطابقة للبحث.')); return; }
-    const groups = d3.group(rows.filter((r) => !r.New), (r) => r.Topic), fresh = rows.filter((r) => r.New);
-    for (const [, label, color] of [['new', '✨ ردود جديدة', '#7c3aed'], ...window.RP_CATS]) {
-      const rs = label === '✨ ردود جديدة' ? (fresh.length ? fresh : null) : groups.get(label);
+    const groups = d3.group(rows.slice().sort((a, b) => (b.New - a.New)), (r) => r.Topic);
+    for (const [, label, color] of window.RP_CATS) {
+      const rs = groups.get(label);
       if (!rs) continue;
       const sec = el('div', 'rp-group');
       const h = el('h3', 'rp-gh', label); h.appendChild(el('small', null, rs.length + ' رد')); sec.appendChild(h);
@@ -4722,7 +4731,15 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       for (const r of rs) {
         const c = el('article', 'rp-card'); c.style.setProperty('--rp-c', color);
         const W = 'Row=' + r.Row;
-        if (r.New) { const nb = el('div', 'rp-newrow'); nb.appendChild(el('span', 'rp-new', '✨ جديد')); const id = (window.RPA.list[Number(String(r.Row).slice(1)) - 1] || {}).id; if (id) { const d = el('button', 'rp-del', '🗑️ امسح'); d.type = 'button'; d.dataset.rpadd = 'del'; d.dataset.id = id; nb.appendChild(d); } c.appendChild(nb); }
+        const ck = r.New ? 'n:' + r.id : 's:' + r.Row;
+        { const nb = el('div', 'rp-newrow'); const tags = el('span');
+          if (r.New) tags.appendChild(el('span', 'rp-new', '✨ جديد'));
+          if (r.Local) tags.appendChild(el('span', 'rp-new loc', '✏️ متعدل على الجهاز ده'));
+          const tools = el('span', 'rp-tools2');
+          const eb = el('button', 'rp-del', '✏️ تعديل'); eb.type = 'button'; eb.dataset.rped = ck;
+          const db = el('button', 'rp-del', '🗑️ حذف'); db.type = 'button'; db.dataset.rpdel = ck;
+          tools.append(eb, db); nb.append(tags, tools); c.appendChild(nb); }
+        if (window.RPE.key === ck) { c.classList.add('editing'); c.appendChild(window.rpEditor(r)); grid.appendChild(c); continue; }
         if (R.lang !== 'ar' && r.English) {
           const t = el('div', 'rp-txt en'); t.appendChild(el('span', 'rp-tag', 'EN')); mark(t, r.English);
           t.dataset.source = 'replies_tagged'; t.dataset.field = 'English'; t.dataset.where = W;
@@ -5920,14 +5937,15 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     const inSheet = new Set(d.data.filter((r) => !r.New).map(key));
     const before = window.RPA.list.length; window.RPA.list = window.RPA.list.filter((r) => !inSheet.has(key(r))); if (window.RPA.list.length !== before) rpaSave();
     const base = d.data.filter((r) => !r.New), add = window.RPA.list.map((r, i) => ({ Row: 'N' + (i + 1), English: r.English, Arabic: r.Arabic, Topic: r.Topic || '', New: 1, id: r.id }));
-    const sig = add.map((r) => r.id).join();
+    const sigv = window.RPO_V || 0;
+    const sig = add.map((r) => r.id + ':' + r.English + '|' + r.Arabic + '|' + r.Topic).join() + '#' + sigv;
     if (d._rpa !== sig || d.data.length !== base.length + add.length) { d.data = add.concat(base); d._rpa = sig; d.v = Date.now() + Math.random(); }
   });
   // drawn only by its own buttons, so a data refresh never wipes what you are typing
   window.rpaDraw = () => {
     const box = document.getElementById('rp-add'); if (!box) return;
     const A = window.RPA, esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    if (!A.open) { box.innerHTML = A.list.length ? `<p class="af-info">✨ عندك ${A.list.length} رد جديد ظاهرين في أول القايمة${window.mwGasUrl && window.mwGasUrl() ? '' : ' (متحفظين على الجهاز ده — اربط الكتابة في الشيت عشان يتحفظوا في شيت My Replies)'}.</p>` : (A.msg ? `<p class="${A.err ? 'up-bad' : 'up-ok'}">${esc(A.msg)}</p>` : ''); return; }
+    if (!A.open) { box.innerHTML = A.list.length ? `<p class="af-info">✨ عندك ${A.list.length} رد جديد ظاهرين في مواضيعهم${window.mwGasUrl && window.mwGasUrl() ? '' : ' (متحفظين على الجهاز ده — اربط الكتابة في الشيت عشان يتحفظوا في شيت My Replies)'}.</p>` : (A.msg ? `<p class="${A.err ? 'up-bad' : 'up-ok'}">${esc(A.msg)}</p>` : ''); return; }
     box.innerHTML = `<div class="rp-form">
       <div class="rp-two"><label>الرد بالإنجليزي (English)<textarea data-rpa="en" dir="ltr" placeholder="Write the reply in English…"></textarea></label>
       <label>الرد بالعربي<textarea data-rpa="ar" dir="rtl" placeholder="اكتب الرد بالعربي…"></textarea></label></div>
@@ -5947,13 +5965,64 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     const box = b.closest('.rp-form'), en = box.querySelector('[data-rpa="en"]').value.trim(), ar = box.querySelector('[data-rpa="ar"]').value.trim(), topic = box.querySelector('[data-rpa="topic"]').value;
     if (!en && !ar) { A.msg = 'اكتب الرد بالإنجليزي أو بالعربي الأول'; A.err = true; rpaDraw(); return; }
     const item = { id: 'r' + Date.now(), English: en, Arabic: ar, Topic: topic };
-    A.list.unshift(item); rpaSave(); A.open = false; A.err = false; A.msg = '✓ الرد اتضاف في أول القايمة';
+    A.list.unshift(item); rpaSave(); A.open = false; A.err = false; A.msg = '✓ الرد اتضاف في موضوعه';
     window.RP.cat = ''; dash.commit(); dash.draw('rp-cats');
     if (window.mwGasUrl && window.mwGasUrl()) {
-      try { await window.mwWrite({ action: 'reply', english: en, arabic: ar }); A.msg = '✓ الرد اتضاف واتكتب في شيت My Replies'; await dash.reload(); }
+      try { await window.mwWrite({ action: 'reply', english: en, arabic: ar, topic: topic || (window.RP_CATS.find(([, , , re]) => re.test(en) || re.test(ar)) || [])[1] || '' }); A.msg = '✓ الرد اتضاف في موضوعه واتكتب في شيت My Replies'; await dash.reload(); }
       catch (err) { A.msg = 'الرد اتحفظ على الجهاز، بس مقدرتش أكتبه في الشيت: ' + (err.message || err) + ' — لو السكربت قديم حدّثه (فيه إضافة الردود من 24 Dec).'; A.err = true; }
     }
     rpaDraw();
+  });
+</script>
+
+<script>
+  // ===================== My Replies: edit / delete any reply =====================
+  window.rpKey = (r) => (String(r.English || '').trim() + '|' + String(r.Arabic || '').trim()).toLowerCase();
+  window.rpOvr = () => { try { return JSON.parse(localStorage.getItem('mw_reply_ovr') || '{}'); } catch (e) { return {}; } };
+  const rpOvrSet = (o) => { try { localStorage.setItem('mw_reply_ovr', JSON.stringify(o)); } catch (e) {} window.RPO_V = (window.RPO_V || 0) + 1; };
+  window.RPE = { key: '', busy: false, msg: '' };
+  // the list recomputes when something changed on this device
+  (window.mwPatches = window.mwPatches || []).push((S) => { const d = S.data.replies; if (d && d.status === 'ok' && d._rpov !== (window.RPO_V || 0)) { d._rpov = window.RPO_V || 0; d.v = Date.now() + Math.random(); } });
+  const rpEsc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  window.rpEditor = (r) => {
+    const f = document.createElement('div'); f.className = 'rp-form rp-inedit';
+    f.innerHTML = `<label>English<textarea data-rpe="en" dir="ltr">${rpEsc(r.English)}</textarea></label>
+      <label>عربي<textarea data-rpe="ar" dir="rtl">${rpEsc(r.Arabic)}</textarea></label>
+      <label>الموضوع<select data-rpe="topic">${window.RP_CATS.map(([, l]) => `<option value="${rpEsc(l)}" ${l === r.Topic ? 'selected' : ''}>${rpEsc(l)}</option>`).join('')}</select></label>
+      <div class="rp-fact"><button type="button" class="up-btn p" data-rpesave="1" ${window.RPE.busy ? 'disabled' : ''}>💾 حفظ التعديل</button><button type="button" class="up-btn g" data-rpecancel="1">إلغاء</button>
+      ${window.RPE.msg ? `<span class="up-bad">${rpEsc(window.RPE.msg)}</span>` : `<span class="up-note" style="margin:0">${window.mwGasUrl && window.mwGasUrl() ? 'التعديل هيتكتب في شيت My Replies.' : 'التعديل هيتحفظ على الجهاز ده (اربط الكتابة في الشيت عشان يتعدل في الشيت نفسه).'}</span>`}</div>`;
+    return f;
+  };
+  const rpFind = (ck) => { const g = dash.data('replies_tagged'); return g.status === 'ok' ? g.data.find((r) => (r.New ? 'n:' + r.id : 's:' + r.Row) === ck) : null; };
+  const rpLink = () => window.mwGasUrl && window.mwGasUrl();
+  document.addEventListener('click', async (e) => {
+    const ed = e.target.closest('[data-rped]'), del = e.target.closest('[data-rpdel]'), sv = e.target.closest('[data-rpesave]'), cn = e.target.closest('[data-rpecancel]');
+    if (!ed && !del && !sv && !cn) return;
+    const E = window.RPE;
+    if (ed) { E.key = E.key === ed.dataset.rped ? '' : ed.dataset.rped; E.msg = ''; dash.draw('rp-list'); return; }
+    if (cn) { E.key = ''; E.msg = ''; dash.draw('rp-list'); return; }
+    if (sv) {
+      const r = rpFind(E.key); if (!r) { E.key = ''; dash.draw('rp-list'); return; }
+      const box = sv.closest('.rp-inedit'), en = box.querySelector('[data-rpe="en"]').value.trim(), ar = box.querySelector('[data-rpe="ar"]').value.trim(), topic = box.querySelector('[data-rpe="topic"]').value;
+      if (!en && !ar) { E.msg = 'الرد مينفعش يبقى فاضي'; dash.draw('rp-list'); return; }
+      if (r.New) { const it = window.RPA.list.find((x) => x.id === r.id); if (it) Object.assign(it, { English: en, Arabic: ar, Topic: topic }); try { localStorage.setItem('mw_new_replies', JSON.stringify(window.RPA.list)); } catch (x) {} window.RPO_V = (window.RPO_V || 0) + 1; E.key = ''; dash.commit(); return; }
+      if (rpLink()) {
+        E.busy = true; dash.draw('rp-list');
+        try { await window.mwWrite({ action: 'reply_edit', row: r.Row, oldEnglish: r.oEn, oldArabic: r.oAr, english: en, arabic: ar, topic }); E.busy = false; E.key = ''; const O = window.rpOvr(); delete O[window.rpKey({ English: r.oEn, Arabic: r.oAr })]; rpOvrSet(O); await dash.reload(); return; }
+        catch (err) { E.busy = false; E.msg = 'مقدرتش أعدل في الشيت: ' + (err.message || err) + ' — لو السكربت قديم حدّثه (24 Dec).'; dash.draw('rp-list'); return; }
+      }
+      const O = window.rpOvr(); O[window.rpKey({ English: r.oEn, Arabic: r.oAr })] = { English: en, Arabic: ar, Topic: topic }; rpOvrSet(O); E.key = ''; dash.commit(); return;
+    }
+    if (del) {
+      const r = rpFind(del.dataset.rpdel); if (!r) return;
+      if (!window.confirm('حذف الرد ده؟\n\n' + (r.English || r.Arabic).slice(0, 140))) return;
+      if (r.New) { window.RPA.list = window.RPA.list.filter((x) => x.id !== r.id); try { localStorage.setItem('mw_new_replies', JSON.stringify(window.RPA.list)); } catch (x) {} window.RPO_V = (window.RPO_V || 0) + 1; dash.commit(); return; }
+      if (rpLink()) {
+        try { await window.mwWrite({ action: 'reply_delete', row: r.Row, oldEnglish: r.oEn, oldArabic: r.oAr }); const O = window.rpOvr(); delete O[window.rpKey({ English: r.oEn, Arabic: r.oAr })]; rpOvrSet(O); await dash.reload(); return; }
+        catch (err) { window.alert ? null : null; window.RPA.msg = 'مقدرتش أحذف من الشيت: ' + (err.message || err) + ' — لو السكربت قديم حدّثه (24 Dec).'; window.RPA.err = true; window.rpaDraw(); return; }
+      }
+      const O = window.rpOvr(); O[window.rpKey({ English: r.oEn, Arabic: r.oAr })] = { del: 1 }; rpOvrSet(O); dash.commit();
+    }
   });
 </script>
 </body>
