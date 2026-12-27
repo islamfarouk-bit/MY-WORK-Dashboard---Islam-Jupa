@@ -374,7 +374,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 24 Dec 2026 (4)</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 27 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -1065,11 +1065,122 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     })();
   });
 </script>
+
+<style>
+  /* ---------- Header scene: night → moon fills → sun → day (lamps off) → night ---------- */
+  :root { --sc-t: 32s; }
+  .mw-head.mw-sky { background: #000; }
+  .mw-scene { position: relative; height: 230px; margin-bottom: 0; overflow: hidden; }
+  .mw-sky .mw-hrow { position: absolute; top: 0; left: 0; right: 0; }
+  .mw-sky .mw-hrow .mw-brand { background: radial-gradient(ellipse at 80% 40%, rgba(0,0,0,.42), rgba(0,0,0,0) 70%); border-radius: 18px; padding: 4px 6px; }
+  .mw-sky .mw-title, .mw-sky .mw-sub { text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 14px rgba(0,0,0,.55); }
+  .mw-sky .mw-sub { color: rgba(255,255,255,.9); }
+  .scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .sc-night { animation: scNight var(--sc-t) linear infinite; }
+  .sc-stars { animation: scNight var(--sc-t) linear infinite; }
+  .sc-stars circle { animation: scTw var(--d, 3s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+  @keyframes scTw { 0%, 100% { opacity: 0; } 45%, 55% { opacity: 1; } }
+  @keyframes scNight { 0%, 30% { opacity: 1; } 48%, 76% { opacity: 0; } 92%, 100% { opacity: 1; } }
+  .sc-moon { fill: #f5c518; animation: scMoon var(--sc-t) linear infinite; }
+  @keyframes scMoon { 0%, 36% { fill: #f5c518; } 46%, 78% { fill: #ffbf1f; } 88%, 100% { fill: #f5c518; } }
+  .sc-moonshade { animation: scShade var(--sc-t) ease-in-out infinite; }
+  @keyframes scShade { 0%, 14% { transform: translateX(0); } 34%, 86% { transform: translateX(-95px); } 92%, 100% { transform: translateX(0); } }
+  .sc-sunglow { opacity: 0; animation: scSun var(--sc-t) linear infinite; }
+  .sc-rays { opacity: 0; animation: scSun var(--sc-t) linear infinite, scSpin 18s linear infinite; }
+  @keyframes scSun { 0%, 38% { opacity: 0; } 47%, 76% { opacity: 1; } 86%, 100% { opacity: 0; } }
+  @keyframes scSpin { to { transform: rotate(360deg); } }
+  .sc-b1 { fill: #4b5260; animation: scB1 var(--sc-t) linear infinite; } .sc-b2 { fill: #353b47; animation: scB2 var(--sc-t) linear infinite; }
+  @keyframes scB1 { 0%, 30% { fill: #4b5260; } 48%, 76% { fill: #8fa0b8; } 92%, 100% { fill: #4b5260; } }
+  @keyframes scB2 { 0%, 30% { fill: #353b47; } 48%, 76% { fill: #6f8098; } 92%, 100% { fill: #353b47; } }
+  .sc-win, .sc-cone, .sc-pool, .sc-pool2, .sc-bulb { animation: scLamp var(--sc-t) linear infinite; }
+  @keyframes scLamp { 0%, 38% { opacity: 1; } 44%, 80% { opacity: 0; } 88%, 100% { opacity: 1; } }
+  .sc-pool2 { animation-name: scLamp2; } @keyframes scLamp2 { 0%, 38% { opacity: .35; } 44%, 80% { opacity: 0; } 88%, 100% { opacity: .35; } }
+  /* car: drives to the end, disappears, comes back */
+  .mw-car { position: absolute; bottom: 12px; width: 210px; right: -240px; animation: carDrive 13s linear infinite; filter: drop-shadow(0 8px 6px rgba(0,0,0,.55)); }
+  .car-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .car-body { animation: vanBob .5s ease-in-out infinite alternate; }
+  .car-wheel { animation: vanSpin .55s linear infinite; }
+  .car-beam { animation: scLamp var(--sc-t) linear infinite; }
+  @keyframes carDrive { 0% { right: -240px; } 92% { right: calc(100% + 30px); } 100% { right: calc(100% + 30px); } }
+  @media (max-width: 640px) { .mw-scene { height: 250px; } .mw-car { width: 160px; } }
+  @media (prefers-reduced-motion: reduce) { .sc-night, .sc-stars, .sc-moon, .sc-moonshade, .sc-sunglow, .sc-rays, .sc-b1, .sc-b2, .sc-win, .sc-cone, .sc-pool, .sc-pool2, .sc-bulb, .mw-car, .car-wheel, .car-body, .car-beam { animation: none !important; } .mw-car { right: 40%; } }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const NS = 'http://www.w3.org/2000/svg', g = document.querySelector('.sc-stars'), w = document.querySelector('.sc-win');
+    if (g) for (let i = 0; i < 70; i++) { const c = document.createElementNS(NS, 'circle'); const x = Math.random() * 1400, y = 70 + Math.random() * 90; if (x > 250 && x < 410 && y < 180) continue; c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', (Math.random() < 0.2 ? 2.4 : 1.4).toFixed(1)); c.setAttribute('fill', Math.random() < 0.5 ? '#f5c518' : '#fff'); c.style.setProperty('--d', (2 + Math.random() * 4).toFixed(2) + 's'); c.style.setProperty('--dl', '-' + (Math.random() * 5).toFixed(2) + 's'); g.appendChild(c); }
+    // lit windows on the buildings
+    const B = [[60, 160, 200], [230, 340, 182], [380, 470, 150], [500, 596, 176], [620, 700, 140], [740, 850, 168], [870, 954, 130], [980, 1080, 160], [1100, 1180, 120], [1200, 1300, 172], [1310, 1400, 150]];
+    if (w) B.forEach(([a, b, top]) => { for (let y = top + 14; y < 236; y += 22) for (let x = a + 12; x < b - 14; x += 22) { if (Math.random() < 0.45) continue; const r = document.createElementNS(NS, 'rect'); r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 8); r.setAttribute('height', 12); w.appendChild(r); } });
+    const wl = document.getElementById('mw-img2'); document.querySelectorAll('.car-logo').forEach((im) => { const red = document.getElementById('mw-red'); if (red) im.setAttribute('href', red.href); });
+  });
+</script>
 <div class="mw" lang="ar" dir="rtl">
   <header class="mw-head mw-sky">
-    <div class="sky-stars" aria-hidden="true"></div>
-    <div class="sky-moon" aria-hidden="true"></div>
-    <div class="sky-shoot" aria-hidden="true"></div>
+    <div class="mw-scene" aria-hidden="true">
+      <svg class="scene-svg" viewBox="0 0 1400 300" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="scDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset=".7" stop-color="#bfe3ff"/><stop offset="1" stop-color="#fde7c7"/></linearGradient>
+          <linearGradient id="scNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#0b1022"/></linearGradient>
+          <linearGradient id="scCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>
+          <radialGradient id="scPool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="scSunGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffcf3f" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf3f" stop-opacity="0"/></radialGradient>
+          <clipPath id="scMoonClip"><circle cx="330" cy="78" r="46"/></clipPath>
+        </defs>
+        <rect width="1400" height="300" fill="url(#scDay)"/>
+        <rect class="sc-night" width="1400" height="300" fill="url(#scNight)"/>
+        <g class="sc-stars"></g>
+        <!-- moon that fills, then becomes the sun -->
+        <g transform="translate(0 40)">
+        <circle class="sc-sunglow" cx="330" cy="78" r="120" fill="url(#scSunGlow)"/>
+        <g class="sc-rays" style="transform-origin:330px 78px">
+          <g stroke="#ffc928" stroke-width="7" stroke-linecap="round">
+            <line x1="330" y1="10" x2="330" y2="-8"/><line x1="330" y1="146" x2="330" y2="164"/><line x1="262" y1="78" x2="244" y2="78"/><line x1="398" y1="78" x2="416" y2="78"/>
+            <line x1="282" y1="30" x2="269" y2="17"/><line x1="378" y1="126" x2="391" y2="139"/><line x1="282" y1="126" x2="269" y2="139"/><line x1="378" y1="30" x2="391" y2="17"/>
+          </g>
+        </g>
+        <circle class="sc-moon" cx="330" cy="78" r="46"/>
+        <g clip-path="url(#scMoonClip)"><circle class="sc-moonshade" cx="300" cy="78" r="46" fill="#05060b"/></g>
+        </g>
+        <!-- city -->
+        <g class="sc-city" transform="translate(0 98) scale(1 .608)">
+          <path class="sc-b2" d="M0 200 L60 170 L120 200 V250 H0Z M180 250 V150 H300 V250Z M330 250 V178 L370 140 L410 178 V250Z M440 250 V128 H560 V250Z M590 250 V160 H650 V250Z M690 250 V120 L735 82 L780 120 V250Z M800 250 V150 H900 V250Z M930 250 V105 H1010 V250Z M1040 250 V170 L1085 128 L1130 170 V250Z M1150 250 V140 H1250 V250Z M1270 250 V175 L1320 140 L1370 175 V250Z M1370 250 V160 H1400 V250Z"/>
+          <path class="sc-b1" d="M60 250 V196 L110 160 L160 196 V250Z M230 250 V182 H340 V250Z M380 250 V150 H470 V250Z M500 250 V176 L548 132 L596 176 V250Z M620 250 V140 H700 V250Z M740 250 V168 H850 V250Z M870 250 V130 L912 92 L954 130 V250Z M980 250 V160 H1080 V250Z M1100 250 V120 H1180 V250Z M1200 250 V172 L1250 130 L1300 172 V250Z M1310 250 V150 H1400 V250Z"/>
+          <g class="sc-win" fill="#f5c518"></g>
+        </g>
+        <!-- street lamp -->
+        <path class="sc-cone" d="M114 166 L40 262 L214 262 L150 166 Z" fill="url(#scCone)"/>
+        <ellipse class="sc-pool" cx="130" cy="268" rx="180" ry="26" fill="url(#scPool)"/>
+        <rect x="96" y="148" width="7" height="104" fill="#e9edf3"/>
+        <path d="M99 148 H150 V154 H99Z" fill="#e9edf3"/>
+        <path class="sc-lamphead" d="M120 162 Q133 148 146 162 H120Z" fill="#e9edf3"/>
+        <rect class="sc-bulb" x="122" y="160" width="22" height="5" rx="2" fill="#fffbe0"/>
+        <!-- street -->
+        <rect x="0" y="250" width="1400" height="9" fill="#f3f4f6"/>
+        <rect x="0" y="259" width="1400" height="41" fill="#0b0b0d"/>
+        <ellipse class="sc-pool2" cx="700" cy="275" rx="520" ry="22" fill="url(#scPool)" opacity=".35"/>
+      </svg>
+      <div class="mw-car">
+        <svg viewBox="0 0 300 110" class="car-svg">
+          <defs><linearGradient id="carBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8bff"/><stop offset=".55" stop-color="#1f6ad6"/><stop offset="1" stop-color="#1450a8"/></linearGradient>
+            <linearGradient id="carGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbeafe"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>
+            <linearGradient id="carBeam" x1="1" x2="0"><stop offset="0" stop-color="#fff6c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient></defs>
+          <polygon class="car-beam" points="14,64 -90,48 -90,92" fill="url(#carBeam)"/>
+          <g class="car-body">
+            <path d="M10 70 Q8 56 26 52 L78 44 Q100 22 130 16 L200 14 Q228 16 246 40 L282 46 Q296 50 294 66 L292 78 Q290 84 282 84 H18 Q10 84 10 76Z" fill="url(#carBody)" stroke="#0f3f86" stroke-width="1.5"/>
+            <path d="M92 44 Q110 26 134 22 L164 21 L166 44Z" fill="url(#carGlass)"/>
+            <path d="M174 21 L200 20 Q220 22 234 42 L176 44Z" fill="url(#carGlass)"/>
+            <path d="M168 21 V82" stroke="#0f3f86" stroke-width="1.5"/>
+            <path d="M24 62 H286" stroke="#7fb3ff" stroke-width="1.2" opacity=".7"/>
+            <rect x="12" y="56" width="18" height="7" rx="3" fill="#fff9d6"/>
+            <rect x="284" y="54" width="9" height="9" rx="2" fill="#ff3b30"/>
+            <g transform="translate(104 50)"><rect width="104" height="26" rx="7" fill="#fff" opacity=".96"/><image class="car-logo" x="8" y="3" width="88" height="20" preserveAspectRatio="xMidYMid meet"/></g>
+          </g>
+          <g class="car-wheel" style="transform-origin:66px 84px"><circle cx="66" cy="84" r="20" fill="#16181d"/><circle cx="66" cy="84" r="12" fill="#c9ced6"/><path d="M66 72v24M54 84h24M57.5 75.5l17 17M57.5 92.5l17-17" stroke="#8a929e" stroke-width="2"/></g>
+          <g class="car-wheel" style="transform-origin:236px 84px"><circle cx="236" cy="84" r="20" fill="#16181d"/><circle cx="236" cy="84" r="12" fill="#c9ced6"/><path d="M236 72v24M224 84h24M227.5 75.5l17 17M227.5 92.5l17-17" stroke="#8a929e" stroke-width="2"/></g>
+        </svg>
+      </div>
+    </div>
     <div class="mw-hrow">
       <div class="mw-brand">
         <h1 class="mw-title"><img class="mw-logo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-mwimg="mw-img2" alt="Bosta"> My Work</h1>
@@ -1078,8 +1189,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       </div>
       <time class="mw-date" data-draw="mw-date">—</time>
     </div>
-    <div class="mw-road" aria-hidden="true">
-      <div class="road-line"></div>
+    <div class="mw-road-old" hidden aria-hidden="true">
       <div class="mw-van"><svg class="van-svg" viewBox="0 0 200 92" aria-hidden="true">
           <defs><linearGradient id="vanBeam" x1="1" x2="0"><stop offset="0" stop-color="#fff6c4" stop-opacity=".85"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient>
             <linearGradient id="vanBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe3ea"/></linearGradient></defs>
