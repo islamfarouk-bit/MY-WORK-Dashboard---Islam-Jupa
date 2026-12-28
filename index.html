@@ -117,6 +117,24 @@ html, body, .mw-navbtn, .card, .k { transition: background-color .25s, color .25
 .an-ret { display: inline-block; width: 70px; height: 8px; border-radius: 9px; background: color-mix(in srgb, #E30613 18%, transparent); overflow: hidden; vertical-align: middle; } .an-ret i { display: block; height: 100%; background: var(--color-ok); }
 .an-rs { font-size: 12.5px; } .an-rs span { display: inline-block; margin: 2px 8px 2px 0; white-space: nowrap; }
 
+
+/* consecutive absence alerts */
+.st-wrap { margin-bottom: var(--cds-gap-md); }
+.st-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; background: linear-gradient(90deg, #b8000c, #E30613); color: #fff; border-radius: 14px 14px 0 0; padding: 12px 16px; }
+.st-head h3 { margin: 0; font-size: 18px; } .st-head p { margin: 2px 0 0; font-size: 12.5px; opacity: .9; }
+.st-head .afx-day { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.35); color: #fff; } .st-head .afx-day.on { background: #fff; color: #b8000c; }
+.st-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.st-none { margin: 0; padding: 12px 16px; border: 1px solid color-mix(in srgb, #E30613 30%, transparent); border-top: 0; border-radius: 0 0 14px 14px; background: var(--color-panel); color: var(--color-fg-muted); } .st-none.bad { color: #E30613; font-weight: 700; }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 10px; padding: 10px; border: 1px solid color-mix(in srgb, #E30613 30%, transparent); border-top: 0; border-radius: 0 0 14px 14px; background: color-mix(in srgb, #E30613 5%, var(--color-bg)); }
+@media (max-width: 700px) { .st-grid { grid-template-columns: 1fr; } }
+.st-box { border: 2px solid #E30613; border-radius: 14px; background: var(--color-panel); overflow: auto; max-height: 36rem; box-shadow: 0 6px 18px rgba(227,6,19,.12); }
+.st-box > header { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 14px; background: color-mix(in srgb, #E30613 12%, var(--color-panel)); border-bottom: 1px solid color-mix(in srgb, #E30613 30%, transparent); }
+.st-box > header > b { font-size: 16px; color: #E30613; } .st-box > header span b { color: #E30613; font-size: 18px; } .st-box > header em { color: #E30613; font-style: normal; font-weight: 700; }
+.st-hub { padding: 8px 12px 4px; } .st-hn { font-weight: 800; margin-bottom: 4px; } .st-hn small { color: var(--color-fg-muted); font-weight: 400; }
+.st-t { margin: 0 0 6px; } .st-t td { vertical-align: middle; } .st-t td:first-child { min-width: 200px; } .st-box > header { position: sticky; top: 0; z-index: 1; }
+.st-cnt { display: inline-block; white-space: nowrap; background: #E30613; color: #fff; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
+.st-now { display: inline-block; background: #1F1F1F; color: #fff; border-radius: 6px; padding: 0 6px; font-size: 11px; }
+.st-run { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin: 2px 0; } .st-ar { font-style: normal; color: #E30613; font-size: 11px; }
 /* repeated absences per hub */
 .rp-q { margin-inline-start: auto; min-width: 220px; }
 .rp-sel { background: color-mix(in srgb, #E30613 8%, var(--color-panel)); border: 1px solid color-mix(in srgb, #E30613 35%, transparent); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .rp-big { color: #E30613; font-size: 22px; }
@@ -374,7 +392,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 27 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 28 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -1225,6 +1243,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     <div class="sec-head"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-mwimg="mw-red" alt="Bosta"><div><h2>Absence fleet</h2><p>الغيابات بدون إذن متقسمة على المسؤولين، مع إرسال رسالة واتساب لكل مندوب</p></div></div>
     <div id="abs-up" class="af-card up-card"></div>
     <div class="afx-days" data-draw="af-days"></div>
+    <div class="st-wrap" data-draw="af-streak"></div>
     <div class="af-tiles" role="tablist" aria-label="المسؤول">
       <button class="af-tile is-on" type="button" role="tab" aria-selected="true" data-agent="all">
         <span class="af-tile-label">كل الغيابات</span>
@@ -2247,7 +2266,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   // Controls: agent tiles, search, dialog.
   const tiles = document.querySelectorAll('.af-tile');
   const afRefresh = () => {
-    ['rows', 'empty-note', 'agent-info', 'af-drill', 'af-repeat', 'af-rep-hubs', 'af-offices'].forEach((n) => dash.draw(n));
+    ['rows', 'empty-note', 'agent-info', 'af-drill', 'af-repeat', 'af-rep-hubs', 'af-offices', 'af-streak'].forEach((n) => dash.draw(n));
     if (window.afSyncSel) window.afSyncSel();
   };
   window.afSetAgent = (agent) => {
@@ -5552,7 +5571,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   window.afMonthRows = () => { const ds = window.afDays(); if (!ds.length) return []; const m = Math.floor(afDayKey(ds[0]) / 100); return window.afAllRows().filter((r) => Math.floor(afDayKey(r['Date']) / 100) === m); };
   window.afScope = () => { const d = window.afScopeDay(); return d === 'month' ? window.afMonthRows() : window.afAllRows().filter((r) => r['Date'] === d); };
   window.afScopeLabel = () => { const d = window.afScopeDay(); if (d !== 'month') return 'يوم ' + d; const ds = window.afDays(); const m = ds[0] ? ds[0].split('-')[1] : ''; return 'شهر ' + m + ' (' + new Set(window.afMonthRows().map((r) => r['Date'])).size + ' يوم)'; };
-  const AF_REDRAW = ['af-days', 'tot', 'n-belal', 'n-islam', 'n-gamal', 'n-saied', 'n-ahmed', 'af-period', 'af-drill', 'af-offices', 'af-repeat', 'af-rep-hubs', 'rows', 'empty-note', 'bulk-count', 'agent-info'];
+  const AF_REDRAW = ['af-days', 'af-streak', 'tot', 'n-belal', 'n-islam', 'n-gamal', 'n-saied', 'n-ahmed', 'af-period', 'af-drill', 'af-offices', 'af-repeat', 'af-rep-hubs', 'rows', 'empty-note', 'bulk-count', 'agent-info'];
   window.afSetDay = (d) => { window.AF.day = d; window.AF.off = ''; AF_REDRAW.forEach((n) => dash.draw(n)); };
 
   dash.draw('af-days', (box) => {
@@ -6133,6 +6152,55 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       }
       const O = window.rpOvr(); O[window.rpKey({ English: r.oEn, Arabic: r.oAr })] = { del: 1 }; rpOvrSet(O); dash.commit();
     }
+  });
+</script>
+
+<script>
+  // ===================== Consecutive absence alerts: one red box per senior, by hub =====================
+  window.AF.st = window.AF.st || { min: 2, open: true };
+  const stEsc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const stWd = (d) => { const k = window.afDayKey(d); if (!k) return ''; const t = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); return ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'][t.getDay()]; };
+  // days that were uploaded, in order; "in a row" = on uploaded days that follow each other
+  const stData = () => {
+    const A = window.AF, M = A.st.min, rows = window.afMonthRows().filter((r) => A.agent === 'all' || r['Agent'] === A.agent);
+    const D = [...new Set(rows.map((r) => r['Date']))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b)), idx = new Map(D.map((d, i) => [d, i])), last = D[D.length - 1];
+    const out = [];
+    d3.groups(rows, (r) => r['Star Id']).forEach(([id, v]) => {
+      const ds = [...new Set(v.map((r) => r['Date']))].map((d) => idx.get(d)).filter((x) => x != null).sort((a, b) => a - b);
+      const runs = []; let st = 0;
+      for (let i = 1; i <= ds.length; i++) if (i === ds.length || ds[i] !== ds[i - 1] + 1) { if (i - st >= M) runs.push(ds.slice(st, i).map((k) => D[k])); st = i; }
+      if (!runs.length) return;
+      const l = v[v.length - 1], best = runs.reduce((a, b) => (b.length >= a.length ? b : a));
+      out.push({ id, name: l['Full Name'] || id, hub: l['HUB'] || '—', sen: l['Agent'] || 'Not set', con: l['Contractor'] || '', fawry: l['Fawry'], last: l, runs, best: best.length, now: best[best.length - 1] === last, total: ds.length });
+    });
+    const sens = d3.groups(out, (x) => x.sen).map(([sen, v]) => ({ sen, v, hubs: d3.groups(v, (x) => x.hub).map(([hub, w]) => ({ hub, w: w.sort((a, b) => b.now - a.now || b.best - a.best || String(a.name).localeCompare(String(b.name))) })).sort((a, b) => b.w.length - a.w.length) }))
+      .sort((a, b) => b.v.length - a.v.length);
+    return { sens, n: out.length, days: D.length, last };
+  };
+  dash.draw('af-streak', (box) => {
+    const A = window.AF, P = A.st;
+    if (!window.afDays || !window.afDays().length) { box.innerHTML = ''; return; }
+    const S = stData();
+    const chip = (v, t) => `<button type="button" class="afx-day${P.min === v ? ' on' : ''}" data-stmin="${v}">${t}</button>`;
+    let h = `<div class="st-head"><div><h3>🚨 تنبيه: غياب متتالي</h3><p>مناديب غابوا ${P.min} أيام أو أكتر ورا بعض في الشهر ده (${S.days} يوم مرفوع) — كل سنيور في مربع لوحده متقسم على الهبات</p></div>
+      <div class="st-acts">${chip(2, 'يومين+')}${chip(3, '3 أيام+')}${chip(4, '4 أيام+')}<button type="button" class="afx-day" data-sttog="1">${P.open ? '⊖ اقفل' : '⊕ افتح'}</button></div></div>`;
+    if (S.days < P.min) { box.innerHTML = h + `<p class="st-none">لسه مفيش ${P.min} أيام مرفوعة في الشهر ده عشان نعرف مين غاب ورا بعض. ارفع ملفات كل يوم والتنبيه هيظهر لوحده.</p>`; return; }
+    if (!S.n) { box.innerHTML = h + '<p class="st-none">✓ مفيش مندوب غاب ' + P.min + ' أيام ورا بعض في الشهر ده.</p>'; return; }
+    if (P.open) h += '<div class="st-grid">' + S.sens.map((g) => `<section class="st-box">
+        <header><b>👤 ${stEsc(g.sen)}</b><span><b>${g.v.length}</b> مندوب · ${g.hubs.length} هب${g.v.some((x) => x.now) ? ` · <em>${g.v.filter((x) => x.now).length} لسه غايبين النهارده</em>` : ''}</span></header>
+        ${g.hubs.map((hb) => `<div class="st-hub"><div class="st-hn">📍 ${stEsc(hb.hub)} <small>${hb.w.length} مندوب</small></div>
+          <table class="af-table st-t"><tbody>${hb.w.map((x) => { const intl = window.afPhone(x.fawry); return `<tr><td><b>${stEsc(x.name)}</b>${x.now ? ' <span class="st-now">لسه غايب</span>' : ''}<br><small class="af-ltr">${intl ? window.afLocal(intl) : stEsc(x.fawry || '')}</small> <small>· ${stEsc(x.con)}</small></td>
+            <td><span class="st-cnt">${x.best} أيام ورا بعض</span></td>
+            <td>${x.runs.map((run) => `<div class="st-run">${run.map((d) => `<span class="rp-d">${stWd(d)} <b dir="ltr">${stEsc(d)}</b></span>`).join('<i class="st-ar">←</i>')}</div>`).join('')}</td>
+            <td>${intl ? `<button type="button" class="af-sendbtn" data-key="${stEsc(window.afKey(x.last))}">Send WhatsApp</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`).join('')}
+      </section>`).join('') + '</div>';
+    else h += `<p class="st-none bad">${S.n} مندوب غيابهم متتالي — دوس "⊕ افتح" عشان تشوفهم.</p>`;
+    box.innerHTML = h;
+  });
+  document.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-stmin]'), t = e.target.closest('[data-sttog]'); if (!m && !t) return;
+    if (m) window.AF.st.min = +m.dataset.stmin; else window.AF.st.open = !window.AF.st.open;
+    dash.draw('af-streak');
   });
 </script>
 </body>
