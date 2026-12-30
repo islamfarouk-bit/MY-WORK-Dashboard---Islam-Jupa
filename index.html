@@ -133,6 +133,8 @@ html, body, .mw-navbtn, .card, .k { transition: background-color .25s, color .25
 .st-hub { padding: 8px 12px 4px; } .st-hn { font-weight: 800; margin-bottom: 4px; } .st-hn small { color: var(--color-fg-muted); font-weight: 400; }
 .st-t { margin: 0 0 6px; } .st-t td { vertical-align: middle; } .st-t td:first-child { min-width: 200px; } .st-box > header { position: sticky; top: 0; z-index: 1; }
 .st-cnt { display: inline-block; white-space: nowrap; background: #E30613; color: #fff; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
+.st-note { margin: 0; padding: 8px 16px; font-size: 12.5px; color: var(--color-fg-muted); background: var(--color-panel); border: 1px solid color-mix(in srgb, #E30613 30%, transparent); border-top: 0; }
+.st-st { display: inline-block; font-size: 11px; border-radius: 6px; padding: 0 6px; background: #6b7280; color: #fff; } .st-st.on { background: #15803d; }
 .st-now { display: inline-block; background: #1F1F1F; color: #fff; border-radius: 6px; padding: 0 6px; font-size: 11px; }
 .st-run { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin: 2px 0; } .st-ar { font-style: normal; color: #E30613; font-size: 11px; }
 /* repeated absences per hub */
@@ -392,7 +394,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 </script>
 </head>
 <body>
-<div class="sa-bar"><span><b>إصدار 28 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
+<div class="sa-bar"><span><b>إصدار 30 Dec 2026</b> · نسخة ملف — بتقرا الشيتات لايف من Google Sheets · <span id="sa-updated">جاري التحميل…</span></span><span class="sa-acts"><button id="mw-theme" type="button" title="Dark / Light">🌙 Dark</button> <button id="sa-refresh" type="button">🔄 تحديث البيانات</button></span></div>
 <div id="sa-banner" hidden role="alert"></div>
 
 <style>
@@ -5214,7 +5216,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
       const day = window.mwDate(dayK);
       A.busy = 'بقرا ملف المناديب (Stars)…'; absDraw();
       const sh = A.files.stars.head.map((x) => String(x).trim()), c = (nm) => sh.findIndex((h) => h.toLowerCase() === nm.toLowerCase());
-      const I = { id: c('Star Id'), name: c('Full Name'), hub: c('Hub'), fawry: c('Star Fawry Id'), joined: c('Joined At'), veh: c('Vehicle Type'), con: c('Contractor'), act: c('Is Active'), lex: c('Liability Rule Excluded'), exF: c('Excluded From'), exT: c('Excluded To') };
+      const I = { id: c('Star Id'), name: c('Full Name'), hub: c('Hub'), fawry: c('Star Fawry Id'), joined: c('Joined At'), veh: c('Vehicle Type'), con: c('Contractor'), act: c('Is Active'), lex: c('Liability Rule Excluded'), exF: c('Excluded From'), exT: c('Excluded To'), state: c('State') };
       const k = (x) => String(x || '').trim().toLowerCase();
       const all = [], cons = new Map(), drop = { hub: 0, con: 0, name: 0, veh: 0 }; let stars = 0, notLM = 0, inactive = 0, ruleEx = 0, conEx = 0, worked = 0;
       await A.files.stars.x.each(null, (r, i) => {
@@ -5230,6 +5232,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
         const jd = window.mwDate(r[I.joined]);
         all.push({ Date: dMon(day), 'Star Id': id, 'Full Name': String(r[I.name] ?? '').replace(/\s+/g, ' ').trim(), HUB: hub,
           Fawry: String(r[I.fawry] ?? '').replace(/\D/g, '').replace(/^20(?=1\d{9}$)/, '').replace(/^0+/, ''),
+          State: I.state >= 0 ? String(r[I.state] ?? '').trim().toUpperCase() : '',
           'Joined At': jd ? (jd.getMonth() + 1) + '/' + jd.getDate() + '/' + jd.getFullYear() : '', 'Vehicle Type': String(r[I.veh] ?? '').trim(), Contractor: con,
           'Hub Feedback': '', Tenured: '', 'fleet feedback': '', 'Issue Category': '', 'Issue Details': '', Agent: senior });
       });
@@ -5532,7 +5535,7 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
   const absHistLoad = async () => { try { const db = await absDb(); return await new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get('abs_hist'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } };
   let absSaveT = 0;
   const absHistSave = () => { clearTimeout(absSaveT); absSaveT = setTimeout(async () => { try { const db = await absDb(); db.transaction('kv', 'readwrite').objectStore('kv').put(window.ABSH, 'abs_hist'); } catch (e) { console.warn('history not saved', e); } }, 400); };
-  const AB_KEEP = ['Date', 'Star Id', 'Full Name', 'HUB', 'Fawry', 'Joined At', 'Vehicle Type', 'Contractor', 'Hub Feedback', 'Tenured', 'fleet feedback', 'Issue Category', 'Issue Details', 'Agent'];
+  const AB_KEEP = ['Date', 'Star Id', 'Full Name', 'HUB', 'Fawry', 'State', 'Joined At', 'Vehicle Type', 'Contractor', 'Hub Feedback', 'Tenured', 'fleet feedback', 'Issue Category', 'Issue Details', 'Agent'];
   const abSlim = (r) => { const o = {}; AB_KEEP.forEach((k) => { if (r[k] != null && r[k] !== '') o[k] = r[k]; }); return o; };
   window.afDayKey = (d) => { const m = /^(\d{1,2})-([A-Za-z]{3})/.exec(String(d || '')); if (!m) return 0; const mi = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[2].toLowerCase()); if (mi < 0) return 0; const now = new Date(); let y = now.getFullYear(); if (mi > now.getMonth() + 1) y--; return y * 10000 + (mi + 1) * 100 + +m[1]; };
   window.absHistPut = (day, rows) => { const H = window.ABSH || (window.ABSH = { days: {} }); H.days[day] = rows.map(abSlim); absPrune(); absHistSave(); };
@@ -6157,39 +6160,44 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
 
 <script>
   // ===================== Consecutive absence alerts: one red box per senior, by hub =====================
-  window.AF.st = window.AF.st || { min: 2, open: true };
+  window.AF.st = window.AF.st || { min: 2, open: true, online: true };
   const stEsc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const stWd = (d) => { const k = window.afDayKey(d); if (!k) return ''; const t = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); return ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'][t.getDay()]; };
   // days that were uploaded, in order; "in a row" = on uploaded days that follow each other
   const stData = () => {
-    const A = window.AF, M = A.st.min, rows = window.afMonthRows().filter((r) => A.agent === 'all' || r['Agent'] === A.agent);
+    const A = window.AF, P = A.st, M = P.min, rows = window.afMonthRows().filter((r) => A.agent === 'all' || r['Agent'] === A.agent);
     const D = [...new Set(rows.map((r) => r['Date']))].sort((a, b) => window.afDayKey(a) - window.afDayKey(b)), idx = new Map(D.map((d, i) => [d, i])), last = D[D.length - 1];
-    const out = [];
+    const out = []; let noState = 0, notOnline = 0;
     d3.groups(rows, (r) => r['Star Id']).forEach(([id, v]) => {
-      const ds = [...new Set(v.map((r) => r['Date']))].map((d) => idx.get(d)).filter((x) => x != null).sort((a, b) => a - b);
-      const runs = []; let st = 0;
-      for (let i = 1; i <= ds.length; i++) if (i === ds.length || ds[i] !== ds[i - 1] + 1) { if (i - st >= M) runs.push(ds.slice(st, i).map((k) => D[k])); st = i; }
-      if (!runs.length) return;
-      const l = v[v.length - 1], best = runs.reduce((a, b) => (b.length >= a.length ? b : a));
-      out.push({ id, name: l['Full Name'] || id, hub: l['HUB'] || '—', sen: l['Agent'] || 'Not set', con: l['Contractor'] || '', fawry: l['Fawry'], last: l, runs, best: best.length, now: best[best.length - 1] === last, total: ds.length });
+      const set = new Set(v.map((r) => r['Date']));
+      if (!set.has(last)) return; // worked on the last day: no alert
+      // count back from the last day; the first uploaded day he was not absent (= he got work) ends the streak
+      const run = []; for (let k = D.length - 1; k >= 0 && set.has(D[k]); k--) run.unshift(D[k]);
+      if (run.length < M) return;
+      const l = v.find((r) => r['Date'] === last) || v[v.length - 1];
+      const stt = String(l['State'] || v.map((r) => r['State']).filter(Boolean).pop() || '').toUpperCase();
+      if (P.online) { if (!stt) { noState++; return; } if (stt !== 'ONLINE') { notOnline++; return; } }
+      out.push({ id, name: l['Full Name'] || id, hub: l['HUB'] || '—', sen: l['Agent'] || 'Not set', con: l['Contractor'] || '', fawry: l['Fawry'], last: l, runs: [run], best: run.length, now: true, state: stt, total: set.size });
     });
     const sens = d3.groups(out, (x) => x.sen).map(([sen, v]) => ({ sen, v, hubs: d3.groups(v, (x) => x.hub).map(([hub, w]) => ({ hub, w: w.sort((a, b) => b.now - a.now || b.best - a.best || String(a.name).localeCompare(String(b.name))) })).sort((a, b) => b.w.length - a.w.length) }))
       .sort((a, b) => b.v.length - a.v.length);
-    return { sens, n: out.length, days: D.length, last };
+    return { sens, n: out.length, days: D.length, last, noState, notOnline };
   };
   dash.draw('af-streak', (box) => {
     const A = window.AF, P = A.st;
     if (!window.afDays || !window.afDays().length) { box.innerHTML = ''; return; }
     const S = stData();
     const chip = (v, t) => `<button type="button" class="afx-day${P.min === v ? ' on' : ''}" data-stmin="${v}">${t}</button>`;
-    let h = `<div class="st-head"><div><h3>🚨 تنبيه: غياب متتالي</h3><p>مناديب غابوا ${P.min} أيام أو أكتر ورا بعض في الشهر ده (${S.days} يوم مرفوع) — كل سنيور في مربع لوحده متقسم على الهبات</p></div>
-      <div class="st-acts">${chip(2, 'يومين+')}${chip(3, '3 أيام+')}${chip(4, '4 أيام+')}<button type="button" class="afx-day" data-sttog="1">${P.open ? '⊖ اقفل' : '⊕ افتح'}</button></div></div>`;
+    let h = `<div class="st-head"><div><h3>🚨 تنبيه: غياب متتالي لحد النهارده</h3><p>مناديب ${P.online ? '<b>أونلاين</b> ' : ''}غايبين ${P.min} أيام أو أكتر ورا بعض لحد آخر يوم (${stEsc(S.last || '')}) ومستلموش شغل في النص — لو استلم شغل في يوم، العد بيبدأ من جديد</p></div>
+      <div class="st-acts">${chip(2, 'يومين+')}${chip(3, '3 أيام+')}${chip(4, '4 أيام+')}<button type="button" class="afx-day${P.online ? ' on' : ''}" data-ston="1">🟢 الأونلاين بس</button><button type="button" class="afx-day" data-sttog="1">${P.open ? '⊖ اقفل' : '⊕ افتح'}</button></div></div>`;
+    const note = P.online && (S.noState || S.notOnline) ? `<p class="st-note">${S.notOnline ? S.notOnline + ' مندوب غيابهم متتالي بس حالتهم BUSY (مش أونلاين) فمش ظاهرين. ' : ''}${S.noState ? S.noState + ' مندوب مفيش لهم حالة (ارفع ملف Stars + Attempts لآخر يوم عشان تظهر حالتهم).' : ''}</p>` : '';
     if (S.days < P.min) { box.innerHTML = h + `<p class="st-none">لسه مفيش ${P.min} أيام مرفوعة في الشهر ده عشان نعرف مين غاب ورا بعض. ارفع ملفات كل يوم والتنبيه هيظهر لوحده.</p>`; return; }
-    if (!S.n) { box.innerHTML = h + '<p class="st-none">✓ مفيش مندوب غاب ' + P.min + ' أيام ورا بعض في الشهر ده.</p>'; return; }
+    if (!S.n) { box.innerHTML = h + note + '<p class="st-none">✓ مفيش مندوب ' + (P.online ? 'أونلاين ' : '') + 'غايب ' + P.min + ' أيام ورا بعض لحد آخر يوم.</p>'; return; }
+    h += note;
     if (P.open) h += '<div class="st-grid">' + S.sens.map((g) => `<section class="st-box">
-        <header><b>👤 ${stEsc(g.sen)}</b><span><b>${g.v.length}</b> مندوب · ${g.hubs.length} هب${g.v.some((x) => x.now) ? ` · <em>${g.v.filter((x) => x.now).length} لسه غايبين النهارده</em>` : ''}</span></header>
+        <header><b>👤 ${stEsc(g.sen)}</b><span><b>${g.v.length}</b> مندوب غايب ورا بعض · ${g.hubs.length} هب · <em>أطول غياب ${d3.max(g.v, (x) => x.best)} أيام</em></span></header>
         ${g.hubs.map((hb) => `<div class="st-hub"><div class="st-hn">📍 ${stEsc(hb.hub)} <small>${hb.w.length} مندوب</small></div>
-          <table class="af-table st-t"><tbody>${hb.w.map((x) => { const intl = window.afPhone(x.fawry); return `<tr><td><b>${stEsc(x.name)}</b>${x.now ? ' <span class="st-now">لسه غايب</span>' : ''}<br><small class="af-ltr">${intl ? window.afLocal(intl) : stEsc(x.fawry || '')}</small> <small>· ${stEsc(x.con)}</small></td>
+          <table class="af-table st-t"><tbody>${hb.w.map((x) => { const intl = window.afPhone(x.fawry); return `<tr><td><b>${stEsc(x.name)}</b>${x.state ? ` <span class="st-st ${x.state === 'ONLINE' ? 'on' : ''}">${x.state === 'ONLINE' ? '🟢 Online' : stEsc(x.state)}</span>` : ''}<br><small class="af-ltr">${intl ? window.afLocal(intl) : stEsc(x.fawry || '')}</small> <small>· ${stEsc(x.con)}</small></td>
             <td><span class="st-cnt">${x.best} أيام ورا بعض</span></td>
             <td>${x.runs.map((run) => `<div class="st-run">${run.map((d) => `<span class="rp-d">${stWd(d)} <b dir="ltr">${stEsc(d)}</b></span>`).join('<i class="st-ar">←</i>')}</div>`).join('')}</td>
             <td>${intl ? `<button type="button" class="af-sendbtn" data-key="${stEsc(window.afKey(x.last))}">Send WhatsApp</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`).join('')}
@@ -6198,8 +6206,8 @@ body { padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); p
     box.innerHTML = h;
   });
   document.addEventListener('click', (e) => {
-    const m = e.target.closest('[data-stmin]'), t = e.target.closest('[data-sttog]'); if (!m && !t) return;
-    if (m) window.AF.st.min = +m.dataset.stmin; else window.AF.st.open = !window.AF.st.open;
+    const m = e.target.closest('[data-stmin]'), t = e.target.closest('[data-sttog]'), o = e.target.closest('[data-ston]'); if (!m && !t && !o) return;
+    if (m) window.AF.st.min = +m.dataset.stmin; else if (o) window.AF.st.online = !window.AF.st.online; else window.AF.st.open = !window.AF.st.open;
     dash.draw('af-streak');
   });
 </script>
